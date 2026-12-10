@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#dfe5c7">
   <title>The Quackageddon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="doodle.css">
 </head>
 <body>
   <main id="game-shell">
@@ -30,12 +34,13 @@
         <div id="screen-copy" class="screen-copy"></div>
         <div id="screen-extra" class="screen-extra"></div>
         <div id="screen-actions" class="screen-actions"></div>
-        <p class="screen-foot">WASD / ARROWS TO MOVE · SPACE TO QUACK</p>
+        <p class="screen-foot">WASD / ARROWS TO WADDLE · SPACE TO QUACK · SHIFT / K TO DODGE</p>
       </article>
     </section>
 
     <div id="touch-controls" class="touch-controls" hidden>
       <div id="virtual-joystick" class="virtual-joystick" aria-label="Movement joystick"><div id="joystick-knob"></div></div>
+      <button id="dodge-button" class="dodge-button" type="button" aria-label="Dodge">DODGE!</button>
       <button id="attack-button" class="attack-button" type="button">QUACK!</button>
     </div>
 

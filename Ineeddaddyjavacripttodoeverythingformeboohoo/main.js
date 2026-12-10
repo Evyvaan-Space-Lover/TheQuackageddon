@@ -1,5 +1,6 @@
 import { Game } from "./game.js";
 import { FourierRenderer } from "./fourier-renderer.js";
+import { addDodgeAndCombat } from "./gameplay.js";
 
 async function loadJSON(url, name) {
     const response = await fetch(url);
@@ -29,6 +30,7 @@ async function startGame() {
             return { ...place, renderer };
         });
         const game = new Game(document.getElementById("game"), new FourierRenderer(johnData), worldAssets, manifest.world, story);
+        addDodgeAndCombat(game);
         game.start();
     } catch (error) {
         console.error(error);
