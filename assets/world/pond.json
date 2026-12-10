@@ -1,26 +1,234 @@
 {
-  "world": { "width": 3000, "height": 2100 },
+  "world": {
+    "width": 3000,
+    "height": 2100
+  },
   "assets": [
-    "GrassTerrain.json", "GrassPatch.json", "DeepWater.json", "DirtPath.json",
-    "BIGrock.json", "Reed1.json", "WaterFlower.json", "fourier-character (3).json",
-    "logs.json", "rock.json", "stump.json"
+    "GrassTerrain.json",
+    "GrassPatch.json",
+    "DeepWater.json",
+    "DirtPath.json",
+    "BIGrock.json",
+    "Reed1.json",
+    "WaterFlower.json",
+    "fourier-character (3).json",
+    "logs.json",
+    "rock.json",
+    "stump.json"
   ],
   "placements": [
-    { "asset": "GrassTerrain.json", "x": 1500, "y": 1050, "height": 2050, "layer": 0 },
-    { "asset": "GrassPatch.json", "x": 820, "y": 770, "height": 820, "layer": 1, "rotation": -0.12 },
-    { "asset": "GrassPatch.json", "x": 2100, "y": 1450, "height": 820, "layer": 1, "rotation": 0.18 },
-    { "asset": "DeepWater.json", "x": 2240, "y": 850, "height": 920, "layer": 2 },
-    { "asset": "DirtPath.json", "x": 1450, "y": 1080, "height": 1060, "layer": 3, "rotation": -0.25 },
-    { "asset": "BIGrock.json", "x": 560, "y": 520, "height": 330, "layer": 4, "rotation": -0.1 },
-    { "asset": "BIGrock.json", "x": 2600, "y": 1700, "height": 300, "layer": 4, "rotation": 0.2 },
-    { "asset": "Reed1.json", "x": 2010, "y": 430, "height": 360, "layer": 4, "rotation": -0.1 },
-    { "asset": "Reed1.json", "x": 2460, "y": 920, "height": 330, "layer": 4, "rotation": 0.2 },
-    { "asset": "Reed1.json", "x": 2220, "y": 1270, "height": 300, "layer": 4, "rotation": -0.25 },
-    { "asset": "WaterFlower.json", "x": 2190, "y": 760, "height": 190, "layer": 5 },
-    { "asset": "WaterFlower.json", "x": 2400, "y": 1110, "height": 170, "layer": 5, "rotation": 0.3 },
-    { "asset": "fourier-character (3).json", "x": 740, "y": 1640, "height": 250, "layer": 4 },
-    { "asset": "logs.json", "x": 1080, "y": 1570, "height": 300, "layer": 4, "rotation": 0.35 },
-    { "asset": "rock.json", "x": 1770, "y": 1600, "height": 210, "layer": 4, "rotation": -0.2 },
-    { "asset": "stump.json", "x": 1260, "y": 610, "height": 210, "layer": 4 }
+    {
+      "asset": "GrassTerrain.json",
+      "x": 1500,
+      "y": 1050,
+      "height": 2550,
+      "layer": 0
+    },
+    {
+      "asset": "GrassPatch.json",
+      "x": 770,
+      "y": 690,
+      "height": 390,
+      "layer": 1,
+      "rotation": -0.12,
+      "motion": {
+        "x": 1.5,
+        "y": 1,
+        "rotation": 0.008,
+        "frequency": 0.7,
+        "phase": 1
+      }
+    },
+    {
+      "asset": "GrassPatch.json",
+      "x": 1180,
+      "y": 1580,
+      "height": 340,
+      "layer": 1,
+      "rotation": 0.18,
+      "motion": {
+        "x": 1.2,
+        "y": 1.5,
+        "rotation": 0.01,
+        "frequency": 0.9,
+        "phase": 2
+      }
+    },
+    {
+      "asset": "GrassPatch.json",
+      "x": 2650,
+      "y": 1480,
+      "height": 360,
+      "layer": 1,
+      "rotation": -0.2,
+      "motion": {
+        "x": 1.5,
+        "y": 1,
+        "rotation": 0.009,
+        "frequency": 0.8,
+        "phase": 3
+      }
+    },
+    {
+      "asset": "DeepWater.json",
+      "x": 2220,
+      "y": 900,
+      "height": 610,
+      "layer": 2,
+      "motion": {
+        "x": 1,
+        "y": 1.2,
+        "scale": 0.002,
+        "frequency": 0.45,
+        "frequencyY": 0.7,
+        "phase": 1.4
+      }
+    },
+    {
+      "asset": "DirtPath.json",
+      "x": 1470,
+      "y": 1130,
+      "height": 570,
+      "layer": 3,
+      "rotation": -0.42
+    },
+    {
+      "asset": "DirtPath.json",
+      "x": 1800,
+      "y": 1330,
+      "height": 420,
+      "layer": 3,
+      "rotation": 0.65
+    },
+    {
+      "asset": "BIGrock.json",
+      "x": 520,
+      "y": 490,
+      "height": 150,
+      "layer": 4,
+      "rotation": -0.1
+    },
+    {
+      "asset": "BIGrock.json",
+      "x": 2670,
+      "y": 1720,
+      "height": 135,
+      "layer": 4,
+      "rotation": 0.2
+    },
+    {
+      "asset": "Reed1.json",
+      "x": 1940,
+      "y": 520,
+      "height": 175,
+      "layer": 5,
+      "rotation": -0.1,
+      "motion": {
+        "x": 2.5,
+        "y": 1.5,
+        "rotation": 0.045,
+        "frequency": 1.25,
+        "phase": 0.5
+      }
+    },
+    {
+      "asset": "Reed1.json",
+      "x": 2450,
+      "y": 890,
+      "height": 165,
+      "layer": 5,
+      "rotation": 0.2,
+      "motion": {
+        "x": 2,
+        "y": 1.3,
+        "rotation": 0.04,
+        "frequency": 1.1,
+        "phase": 2.2
+      }
+    },
+    {
+      "asset": "Reed1.json",
+      "x": 2200,
+      "y": 1260,
+      "height": 150,
+      "layer": 5,
+      "rotation": -0.25,
+      "motion": {
+        "x": 2.2,
+        "y": 1.4,
+        "rotation": 0.05,
+        "frequency": 1.35,
+        "phase": 4.1
+      }
+    },
+    {
+      "asset": "WaterFlower.json",
+      "x": 2110,
+      "y": 760,
+      "height": 92,
+      "layer": 5,
+      "motion": {
+        "x": 1.5,
+        "y": 2.2,
+        "rotation": 0.025,
+        "frequency": 0.8,
+        "frequencyY": 1.1,
+        "phase": 0.4
+      }
+    },
+    {
+      "asset": "WaterFlower.json",
+      "x": 2370,
+      "y": 1050,
+      "height": 82,
+      "layer": 5,
+      "rotation": 0.3,
+      "motion": {
+        "x": 1.2,
+        "y": 1.8,
+        "rotation": 0.02,
+        "frequency": 0.9,
+        "frequencyY": 1.2,
+        "phase": 2.7
+      }
+    },
+    {
+      "asset": "fourier-character (3).json",
+      "x": 760,
+      "y": 1650,
+      "height": 125,
+      "layer": 5,
+      "rotation": -0.08,
+      "motion": {
+        "y": 1.2,
+        "rotation": 0.012,
+        "frequency": 0.8,
+        "phase": 1.7
+      }
+    },
+    {
+      "asset": "logs.json",
+      "x": 1040,
+      "y": 1510,
+      "height": 145,
+      "layer": 5,
+      "rotation": 0.35
+    },
+    {
+      "asset": "rock.json",
+      "x": 1740,
+      "y": 1660,
+      "height": 95,
+      "layer": 5,
+      "rotation": -0.2
+    },
+    {
+      "asset": "stump.json",
+      "x": 1280,
+      "y": 620,
+      "height": 105,
+      "layer": 5,
+      "rotation": 0.12
+    }
   ]
 }
