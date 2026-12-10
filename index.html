@@ -1,34 +1,48 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#f3e9cf">
-    <title>DUCKS OF THE REVOLUTION</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#dfe5c7">
+  <title>The Quackageddon</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main id="game-page">
-        <header class="game-heading">
-            <div class="heading-left">
-                <span class="tiny-label">Hail the pond</span>
-                <h1>DUCKS OF THE REVOLUTION<span>!</span></h1>
-            </div>
-            <div class="heading-right"><span class="revolution-stamp">THE POND<br>WILL RISE.</span></div>
-        </header>
-        <section class="game-stage">
-            <canvas id="game"></canvas>
-            <div class="world-label">The great pond</div>
-            <div class="chapter-label">chapter 1, the commons</div>
-            <div class="stage-note">John</div>
-        </section>
-        <footer class="game-footer">
-            <span>WASD / ARROW KEYS — MOVE</span>
-            <span class="footer-middle">Duckity or Quacunism? idk</span>
-            <span>quack</span>
-        </footer>
-    </main>
-    <script type="module" src="Ineeddaddyjavacripttodoeverythingformeboohoo/main.js"></script>
+  <main id="game-shell">
+    <canvas id="game" aria-label="The Quackageddon game"></canvas>
+
+    <header id="hud" hidden>
+      <div class="hud-left">
+        <div class="hud-chip" id="wave-readout">wave 1 1</div>
+        <div class="health-box"><span>health</span><div class="health-track"><i id="health-fill"></i></div><b id="health-text">100 / 100</b></div>
+      </div>
+      <div class="hud-chip coins" id="coin-readout">0 POND SHELLS</div>
+    </header>
+
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-card"><div class="duck-mark">quack.</div><h1>THE QUACKAGEDDON</h1><p>Waking the pond...</p><span class="loading-dots">•••</span></div>
+    </div>
+
+    <section id="screen" class="screen" hidden aria-live="polite">
+      <article class="paper-card">
+        <p id="screen-kicker" class="kicker">the pond is in turmoil :(</p>
+        <h1 id="screen-title">The Quackageddon</h1>
+        <div id="screen-copy" class="screen-copy"></div>
+        <div id="screen-extra" class="screen-extra"></div>
+        <div id="screen-actions" class="screen-actions"></div>
+        <p class="screen-foot">WASD / ARROWS TO MOVE · SPACE TO QUACK</p>
+      </article>
+    </section>
+
+    <div id="touch-controls" class="touch-controls" hidden>
+      <div id="virtual-joystick" class="virtual-joystick" aria-label="Movement joystick"><div id="joystick-knob"></div></div>
+      <button id="attack-button" class="attack-button" type="button">QUACK!</button>
+    </div>
+
+    <div id="error-screen" class="error-screen" hidden>
+      <div class="loading-card"><h1>THE POND IS BROKEN</h1><p id="error-message"></p><button type="button" onclick="location.reload()">TRY AGAIN</button></div>
+    </div>
+  </main>
+  <script type="module" src="Ineeddaddyjavacripttodoeverythingformeboohoo/main.js"></script>
 </body>
 </html>

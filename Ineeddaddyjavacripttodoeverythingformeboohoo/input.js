@@ -1,96 +1,55 @@
-
 export class Input {
     constructor() {
         this.keys = new Set();
         this.actions = new Set();
-        this.joystick = { x: 0, y: 0, active: false };
+        this.joystick = { x: 0, y: 0 };
         this.mobileEnabled = matchMedia("(pointer: coarse)").matches || innerWidth <= 800;
-        this.createMobileControls();
+        this.createTouchControls();
 
         window.addEventListener("keydown", e => {
-            this.keys.add(e.key.toLowerCase());
-            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault();
+            const key = e.key.toLowerCase();
+            this.keys.add(key);
+            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
         });
         window.addEventListener("keyup", e => this.keys.delete(e.key.toLowerCase()));
-        window.addEventListener("blur", () => {
-            this.keys.clear();
-            this.actions.clear();
-            this.resetJoystick();
-        });
+        window.addEventListener("blur", () => { this.keys.clear(); this.actions.clear(); this.resetJoystick(); });
     }
 
-    createMobileControls() {
-        const toggle = document.createElement("button");
-        toggle.id = "touch-toggle";
-        toggle.textContent = `TOUCH CONTROLS: ${this.mobileEnabled ? "ON" : "OFF"}`;
-
-        const panel = document.createElement("div");
-        panel.id = "touch-panel";
+    createTouchControls() {
+        const panel = document.getElementById("touch-controls");
+        const base = document.getElementById("virtual-joystick");
+        const knob = document.getElementById("joystick-knob");
+        const attack = document.getElementById("attack-button");
+        if (!panel || !base || !knob || !attack) return;
         panel.hidden = !this.mobileEnabled;
-        panel.innerHTML = `<div id="virtual-joystick"><div id="joystick-knob"></div></div><div id="touch-actions"><button data-action="interact">INTERACT</button><button data-action="attack">ATTACK</button></div>`;
-        document.body.append(toggle, panel);
 
-        toggle.addEventListener("click", () => {
-            this.mobileEnabled = !this.mobileEnabled;
-            toggle.textContent = `TOUCH CONTROLS: ${this.mobileEnabled ? "ON" : "OFF"}`;
-            panel.hidden = !this.mobileEnabled;
-            if (!this.mobileEnabled) { this.resetJoystick(); this.actions.clear(); }
-        });
-
-        const base = panel.querySelector("#virtual-joystick");
-        const knob = panel.querySelector("#joystick-knob");
+        // This little knob has exactly one job.
         let pointerId = null;
-
         base.addEventListener("pointerdown", e => {
-            if (!this.mobileEnabled) return;
-            e.preventDefault();
-            pointerId = e.pointerId;
-            base.setPointerCapture(pointerId);
-            this.updateJoystick(e, base, knob);
+            e.preventDefault(); pointerId = e.pointerId; base.setPointerCapture(pointerId); this.updateJoystick(e, base, knob);
         });
-        base.addEventListener("pointermove", e => {
-            if (e.pointerId === pointerId) this.updateJoystick(e, base, knob);
-        });
+        base.addEventListener("pointermove", e => { if (e.pointerId === pointerId) this.updateJoystick(e, base, knob); });
+        const stopStick = e => { if (e.pointerId !== pointerId) return; pointerId = null; this.resetJoystick(); };
+        base.addEventListener("pointerup", stopStick); base.addEventListener("pointercancel", stopStick); base.addEventListener("lostpointercapture", stopStick);
 
-        const release = e => {
-            if (e.pointerId !== pointerId) return;
-            pointerId = null;
-            this.resetJoystick();
-        };
-        base.addEventListener("pointerup", release);
-        base.addEventListener("pointercancel", release);
-        base.addEventListener("lostpointercapture", release);
-
-        panel.querySelectorAll("[data-action]").forEach(button => {
-            const action = button.dataset.action;
-            button.addEventListener("pointerdown", e => {
-                if (!this.mobileEnabled) return;
-                e.preventDefault();
-                button.setPointerCapture(e.pointerId);
-                this.actions.add(action);
-            });
-            const stop = () => this.actions.delete(action);
-            button.addEventListener("pointerup", stop);
-            button.addEventListener("pointercancel", stop);
-            button.addEventListener("lostpointercapture", stop);
-        });
+        attack.addEventListener("pointerdown", e => { e.preventDefault(); attack.setPointerCapture(e.pointerId); this.actions.add("attack"); });
+        const stopAttack = () => this.actions.delete("attack");
+        attack.addEventListener("pointerup", stopAttack); attack.addEventListener("pointercancel", stopAttack); attack.addEventListener("lostpointercapture", stopAttack);
     }
 
     updateJoystick(e, base, knob) {
         const rect = base.getBoundingClientRect();
-        let dx = e.clientX - rect.left - rect.width / 2;
-        let dy = e.clientY - rect.top - rect.height / 2;
-        const max = rect.width * 0.34;
-        const distance = Math.hypot(dx, dy);
-        if (distance > max) { dx *= max / distance; dy *= max / distance; }
-        this.joystick = { x: dx / max, y: dy / max, active: true };
-        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        let x = e.clientX - rect.left - rect.width / 2, y = e.clientY - rect.top - rect.height / 2;
+        const max = rect.width * .32, length = Math.hypot(x, y);
+        if (length > max) { x *= max / length; y *= max / length; }
+        this.joystick = { x: x / max, y: y / max };
+        knob.style.transform = `translate(${x}px,${y}px)`;
     }
 
     resetJoystick() {
-        this.joystick = { x: 0, y: 0, active: false };
-        const knob = document.querySelector("#joystick-knob");
-        if (knob) knob.style.transform = "translate(0px, 0px)";
+        this.joystick = { x: 0, y: 0 };
+        const knob = document.getElementById("joystick-knob");
+        if (knob) knob.style.transform = "translate(0,0)";
     }
 
     getMovement() {
@@ -102,5 +61,11 @@ export class Input {
         return { x, y };
     }
 
-    isActionPressed(action) { return this.actions.has(action); }
+    reset() { this.keys.clear(); this.actions.clear(); this.resetJoystick(); }
+
+    isActionDown(action) {
+        if (this.actions.has(action)) return true;
+        if (action === "attack") return this.keys.has(" ") || this.keys.has("j");
+        return false;
+    }
 }

@@ -1,0 +1,26 @@
+{
+  "world": { "width": 3000, "height": 2100 },
+  "assets": [
+    "GrassTerrain.json", "GrassPatch.json", "DeepWater.json", "DirtPath.json",
+    "BIGrock.json", "Reed1.json", "WaterFlower.json", "fourier-character (3).json",
+    "logs.json", "rock.json", "stump.json"
+  ],
+  "placements": [
+    { "asset": "GrassTerrain.json", "x": 1500, "y": 1050, "height": 2050, "layer": 0 },
+    { "asset": "GrassPatch.json", "x": 820, "y": 770, "height": 820, "layer": 1, "rotation": -0.12 },
+    { "asset": "GrassPatch.json", "x": 2100, "y": 1450, "height": 820, "layer": 1, "rotation": 0.18 },
+    { "asset": "DeepWater.json", "x": 2240, "y": 850, "height": 920, "layer": 2 },
+    { "asset": "DirtPath.json", "x": 1450, "y": 1080, "height": 1060, "layer": 3, "rotation": -0.25 },
+    { "asset": "BIGrock.json", "x": 560, "y": 520, "height": 330, "layer": 4, "rotation": -0.1 },
+    { "asset": "BIGrock.json", "x": 2600, "y": 1700, "height": 300, "layer": 4, "rotation": 0.2 },
+    { "asset": "Reed1.json", "x": 2010, "y": 430, "height": 360, "layer": 4, "rotation": -0.1 },
+    { "asset": "Reed1.json", "x": 2460, "y": 920, "height": 330, "layer": 4, "rotation": 0.2 },
+    { "asset": "Reed1.json", "x": 2220, "y": 1270, "height": 300, "layer": 4, "rotation": -0.25 },
+    { "asset": "WaterFlower.json", "x": 2190, "y": 760, "height": 190, "layer": 5 },
+    { "asset": "WaterFlower.json", "x": 2400, "y": 1110, "height": 170, "layer": 5, "rotation": 0.3 },
+    { "asset": "fourier-character (3).json", "x": 740, "y": 1640, "height": 250, "layer": 4 },
+    { "asset": "logs.json", "x": 1080, "y": 1570, "height": 300, "layer": 4, "rotation": 0.35 },
+    { "asset": "rock.json", "x": 1770, "y": 1600, "height": 210, "layer": 4, "rotation": -0.2 },
+    { "asset": "stump.json", "x": 1260, "y": 610, "height": 210, "layer": 4 }
+  ]
+}
