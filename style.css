@@ -1,0 +1,280 @@
+
+:root {
+    --paper: #f3e9cf;
+    --paper-dark: #e8d9b5;
+    --ink: #29251d;
+    --red: #a6382d;
+    --yellow: #e8c84d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Courier New", monospace;
+}
+
+#game-page {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px 10px;
+}
+
+/* HEADER */
+
+.game-heading {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 5px 12px;
+    border-bottom: 3px solid var(--ink);
+    position: relative;
+}
+
+.game-heading::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 0;
+    width: 100%;
+    border-bottom: 1px solid var(--ink);
+}
+
+.tiny-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+h1 {
+    margin: 5px 0 0;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(23px, 4vw, 46px);
+    letter-spacing: -1px;
+    transform: rotate(-0.5deg);
+}
+
+h1 span {
+    color: var(--red);
+}
+
+.revolution-stamp {
+    display: block;
+    border: 3px solid var(--red);
+    color: var(--red);
+    padding: 8px;
+    font-weight: bold;
+    font-size: 12px;
+    text-align: center;
+    transform: rotate(7deg);
+}
+
+/* GAME WORLD */
+
+.game-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 12px 0 8px;
+    border: 3px solid var(--ink);
+    background: var(--paper-dark);
+    overflow: hidden;
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.game-stage::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed #776d56;
+    pointer-events: none;
+    z-index: 2;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.world-label,
+.chapter-label,
+.stage-note {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.world-label {
+    top: 18px;
+    left: 20px;
+}
+
+.world-label span {
+    color: var(--red);
+    font-size: 18px;
+}
+
+.chapter-label {
+    top: 20px;
+    right: 20px;
+    color: var(--red);
+    transform: rotate(2deg);
+}
+
+.stage-note {
+    bottom: 17px;
+    left: 20px;
+    font-size: 9px;
+    line-height: 1.6;
+    transform: rotate(-2deg);
+}
+
+/* FOOTER */
+
+.game-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 5px 2px;
+}
+
+.footer-middle {
+    color: var(--red);
+}
+
+/* OPTIONAL TOUCH TESTING */
+
+#touch-toggle {
+    position: fixed;
+    top: 105px;
+    right: 25px;
+    z-index: 100;
+    padding: 9px 12px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+#touch-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    touch-action: none;
+}
+
+#touch-panel[hidden] {
+    display: none;
+}
+
+#virtual-joystick {
+    position: absolute;
+    bottom: 28px;
+    left: 28px;
+    width: 140px;
+    height: 140px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: #e5d5b5aa;
+    pointer-events: auto;
+    touch-action: none;
+    display: grid;
+    place-items: center;
+}
+
+#joystick-knob {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 3px solid var(--ink);
+    pointer-events: none;
+}
+
+#touch-actions {
+    position: absolute;
+    bottom: 35px;
+    right: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    pointer-events: auto;
+}
+
+#touch-actions button {
+    width: 105px;
+    height: 65px;
+    background: var(--red);
+    color: white;
+    border: 3px solid var(--ink);
+    font-weight: bold;
+    font-family: inherit;
+    touch-action: none;
+}
+
+@media (max-width: 650px) {
+    #game-page {
+        padding: 7px;
+    }
+
+    .game-heading {
+        padding-bottom: 8px;
+    }
+
+    .tiny-label {
+        font-size: 7px;
+        letter-spacing: 1px;
+    }
+
+    h1 {
+        font-size: clamp(18px, 5vw, 30px);
+    }
+
+    .revolution-stamp {
+        font-size: 9px;
+        padding: 5px;
+    }
+
+    .game-footer {
+        font-size: 7px;
+        letter-spacing: 0;
+    }
+
+    .stage-note {
+        font-size: 7px;
+    }
+
+    #touch-toggle {
+        top: auto;
+        bottom: 12px;
+        right: 12px;
+        transform: translateY(-50px);
+    }
+}
