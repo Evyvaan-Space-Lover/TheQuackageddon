@@ -1,3 +1,5 @@
+import { moveCircle } from "./collisions.js";
+
 const TAU = Math.PI * 2;
 
 export const TURTLE_TYPES = {
@@ -10,10 +12,11 @@ export const TURTLE_TYPES = {
 
 function blob(ctx, x, y, rx, ry, phase, ripple, fill, stroke, width = 2) {
     ctx.beginPath();
-    for (let i = 0; i <= 64; i++) {
-        const a = i / 64 * TAU;
-        const wobble = 1 + ripple * Math.sin(a * 3 + phase) + ripple * .35 * Math.cos(a * 5 - phase);
-        const px = Math.cos(a) * wobble, py = Math.sin(a) * (1 + ripple * .7 * Math.sin(a * 2 - phase));
+    for (let i = 0; i <= 32; i++) {
+        const a = i / 32 * TAU;
+        const wobble = 1 + ripple * Math.sin(a * 3 + phase) + ripple * .35 * Math.cos(a * 5 - phase)
+            + .035 * Math.sin(a * 7 + phase * 1.7);
+        const px = Math.cos(a) * wobble, py = Math.sin(a) * (1 + ripple * .7 * Math.sin(a * 2 - phase) + .026 * Math.cos(a * 6 + phase));
         if (!i) ctx.moveTo(x + px * rx, y + py * ry);
         else ctx.lineTo(x + px * rx, y + py * ry);
     }
@@ -26,7 +29,8 @@ function line(ctx, x1, y1, x2, y2, amp, phase, time = 0, width = 1.5) {
     const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
     ctx.beginPath();
     for (let i = 0; i <= 18; i++) {
-        const t = i / 18, wave = Math.sin(t * Math.PI * 2 + phase + time) * amp;
+        const t = i / 18, wave = Math.sin(t * Math.PI * 2 + phase + time) * amp
+            + Math.sin(t * Math.PI * 5 + phase * 1.9 + time * .35) * amp * .28;
         const x = x1 + dx * t - dy / len * wave, y = y1 + dy * t + dx / len * wave;
         if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
@@ -48,15 +52,21 @@ function drawShell(ctx, phase, time, c, stride) {
     const rock = Math.sin(time * c.gait * .5 + phase) * (stride ? .035 : .012);
     ctx.save();
     ctx.rotate(rock);
-    blob(ctx, -8, -5, 37, 29, phase + time * .12, c.ripple, c.shell, "#292d25", 3);
-    blob(ctx, -8, -8, 29, 22, phase + .6 + time * .12, c.ripple * .45, c.shade, c.detail, 1.8);
+    blob(ctx, -8, -5, 37, 29, phase + time * .12, c.ripple + .025, c.shell, "#292d25", 3);
+    blob(ctx, -8, -8, 29, 22, phase + .6 + time * .12, c.ripple * .45 + .02, c.shade, c.detail, 1.8);
     ctx.strokeStyle = c.detail; ctx.lineWidth = 1.45;
-    line(ctx, -29, -8, -8, -25, 1.1, phase, time * .2);
-    line(ctx, -8, -25, 18, -19, 1.1, phase + 1, time * .2);
-    line(ctx, 18, -19, 25, 5, 1.1, phase + 2, time * .2);
-    line(ctx, 25, 5, 5, 22, 1.1, phase + 3, time * .2);
-    line(ctx, 5, 22, -22, 16, 1.1, phase + 4, time * .2);
-    line(ctx, -22, 16, -29, -8, 1.1, phase + 5, time * .2);
+    line(ctx, -29, -8, -8, -25, 1.7, phase, time * .2);
+    line(ctx, -8, -25, 18, -19, 1.4, phase + 1, time * .2);
+    line(ctx, 18, -19, 25, 5, 1.6, phase + 2, time * .2);
+    line(ctx, 25, 5, 5, 22, 1.5, phase + 3, time * .2);
+    line(ctx, 5, 22, -22, 16, 1.7, phase + 4, time * .2);
+    line(ctx, -22, 16, -29, -8, 1.4, phase + 5, time * .2);
+    ctx.save(); ctx.globalAlpha *= .55;
+    blob(ctx, -7, -4, 40, 31, phase + 1.3, .16, null, "#292d25", 1.3);
+    line(ctx, -18, 8, -10, 4, 1.8, phase + 2.4, time * .1, 1);
+    line(ctx, 2, -15, 11, -18, 1.5, phase + 3.8, time * .1, 1);
+    line(ctx, 13, 10, 21, 6, 1.4, phase + 5.2, time * .1, 1);
+    ctx.restore();
     blob(ctx, -4, -2, 10, 9, phase, .035, null, c.detail, 1.3);
     blob(ctx, -22, -3, 7, 7, phase + 1, .03, null, c.detail, 1.2);
     blob(ctx, 16, -4, 7, 8, phase + 2, .03, null, c.detail, 1.2);
@@ -119,7 +129,11 @@ export class TurtleEnemy {
         this.step = 0; this.hitFlash = 0;
     }
 
-    update(delta, player, time) {
+    getCollisionRadius(playerHeight = 145) {
+        return 40 * playerHeight * this.config.size / 80;
+    }
+
+    update(delta, player, time, solidObjects, otherEnemies) {
         if (!this.alive) return;
         this.attackCooldown = Math.max(0, this.attackCooldown - delta);
         this.hitFlash = Math.max(0, this.hitFlash - delta);
@@ -131,8 +145,12 @@ export class TurtleEnemy {
             const vx = Math.cos(this.angle) - Math.sin(this.angle) * sway;
             const vy = Math.sin(this.angle) + Math.cos(this.angle) * sway;
             const length = Math.hypot(vx, vy) || 1;
-            this.x += vx / length * this.config.speed * delta;
-            this.y += vy / length * this.config.speed * delta;
+            const blockers = [
+                ...solidObjects,
+                { x: player.x, y: player.y, radius: player.height * .28 },
+                ...otherEnemies.map(enemy => ({ x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(player.height) }))
+            ];
+            moveCircle(this, vx / length * this.config.speed * delta, vy / length * this.config.speed * delta, this.getCollisionRadius(player.height), blockers);
             this.step += delta * this.config.gait;
         }
     }
@@ -187,7 +205,10 @@ export class TurtleEnemy {
 export class TurtleHorde {
     constructor() { this.enemies = []; }
     spawn(type, x, y, seed) { const enemy = new TurtleEnemy(type, x, y, seed); this.enemies.push(enemy); return enemy; }
-    update(delta, player, time) { for (const enemy of this.enemies) enemy.update(delta, player, time); this.enemies = this.enemies.filter(enemy => enemy.alive); }
+    update(delta, player, time, solidObjects = [], playerHeight = 145) {
+        for (const enemy of this.enemies) enemy.update(delta, { ...player, height: playerHeight }, time, solidObjects, this.enemies.filter(other => other !== enemy));
+        this.enemies = this.enemies.filter(enemy => enemy.alive);
+    }
     draw(ctx, time, playerHeight) { for (const enemy of [...this.enemies].sort((a, b) => a.y - b.y)) enemy.draw(ctx, time, playerHeight); }
     get livingCount() { return this.enemies.length; }
 }

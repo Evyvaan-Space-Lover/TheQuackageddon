@@ -10,8 +10,8 @@
   "layers": [
     {
       "name": "body",
-      "fill": "#0089b3",
-      "stroke": "#0071a6",
+      "fill": "#5d8d90",
+      "stroke": "#436e77",
       "strokeWidth": 2,
       "keyframes": [
         {
@@ -1303,8 +1303,8 @@
     },
     {
       "name": "layer 2",
-      "fill": "#5c8aff",
-      "stroke": "#0073ff",
+      "fill": "#89a9a0",
+      "stroke": "#5e817f",
       "strokeWidth": 2,
       "keyframes": [
         {

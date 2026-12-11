@@ -1,4 +1,5 @@
 import { TurtleHorde } from "./turtle-enemies.js";
+import { moveCircle } from "./collisions.js";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -15,13 +16,10 @@ export function addDodgeAndCombat(game) {
         dodgeRequested = true;
     };
     window.addEventListener("keydown", event => {
-        if (event.key.toLowerCase() === "shift" || event.key.toLowerCase() === "k") requestDodge(event);
+        if (!event.repeat && (event.key.toLowerCase() === "shift" || event.key.toLowerCase() === "k")) requestDodge(event);
     });
     const dodgeButton = document.getElementById("dodge-button");
-    if (dodgeButton) {
-        dodgeButton.addEventListener("pointerdown", requestDodge);
-        dodgeButton.addEventListener("click", requestDodge);
-    }
+    if (dodgeButton) dodgeButton.addEventListener("pointerdown", requestDodge);
 
     const originalUpdate = game.update.bind(game);
     game.update = delta => {
@@ -35,8 +33,13 @@ export function addDodgeAndCombat(game) {
             const movement = game.input.getMovement();
             if (Math.hypot(movement.x, movement.y) < .05) {
                 const length = Math.hypot(game.player.faceX, game.player.faceY) || 1;
-                game.player.x += game.player.faceX / length * 72;
-                game.player.y += game.player.faceY / length * 72;
+                const blockers = [
+                    ...game.solidObjects,
+                    ...game.horde.enemies.map(enemy => ({
+                        x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(game.player.height)
+                    }))
+                ];
+                moveCircle(game.player, game.player.faceX / length * 72, game.player.faceY / length * 72, game.player.height * .28, blockers);
             }
         }
         dodgeRequested = false;
@@ -44,7 +47,6 @@ export function addDodgeAndCombat(game) {
         if (active && dodgeTime > 0) game.player.speed = baseSpeed * 2.45;
         originalUpdate(delta);
         game.player.speed = baseSpeed;
-        if (active && dodgeCooldown > 0) game.player.invulnerable = Math.max(game.player.invulnerable, .06);
     };
 
     const originalAttack = game.attack.bind(game);
@@ -61,7 +63,7 @@ export function addDodgeAndCombat(game) {
             const facing = (dx * game.player.faceX + dy * game.player.faceY) / distance;
             if (distance > range || (!charged && facing < -.28)) continue;
             const defeated = enemy.takeDamage(game.attackDamage + (charged ? 1 : 0));
-            if (defeated) game.coins += enemy.config.reward;
+            if (defeated) game.coins += enemy.config.reward + game.player.shellBonus;
             const shove = charged ? 105 : 38;
             enemy.x += dx / distance * shove;
             enemy.y += dy / distance * shove;

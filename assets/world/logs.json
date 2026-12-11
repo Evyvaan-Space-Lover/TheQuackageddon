@@ -1303,8 +1303,8 @@
     },
     {
       "name": "layer 2",
-      "fill": "#00ff00",
-      "stroke": "#00ff00",
+      "fill": "#77875d",
+      "stroke": "#586c49",
       "strokeWidth": 2,
       "keyframes": [
         {

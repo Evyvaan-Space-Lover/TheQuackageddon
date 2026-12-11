@@ -21,7 +21,7 @@ export class Input {
         const knob = document.getElementById("joystick-knob");
         const attack = document.getElementById("attack-button");
         if (!panel || !base || !knob || !attack) return;
-        panel.hidden = !this.mobileEnabled;
+        panel.hidden = false;
 
         // This little knob has exactly one job.
         let pointerId = null;

@@ -71,10 +71,11 @@
     },
     {
       "asset": "DeepWater.json",
-      "x": 2220,
+      "x": 1800,
       "y": 900,
       "height": 610,
       "layer": 2,
+      "collisionRadius": 218,
       "motion": {
         "x": 1,
         "y": 1.2,
@@ -88,7 +89,7 @@
       "asset": "DirtPath.json",
       "x": 1470,
       "y": 1130,
-      "height": 570,
+      "height": 360,
       "layer": 3,
       "rotation": -0.42
     },
@@ -96,7 +97,7 @@
       "asset": "DirtPath.json",
       "x": 1800,
       "y": 1330,
-      "height": 420,
+      "height": 290,
       "layer": 3,
       "rotation": 0.65
     },
@@ -106,6 +107,7 @@
       "y": 490,
       "height": 150,
       "layer": 4,
+      "collisionRadius": 54,
       "rotation": -0.1
     },
     {
@@ -114,11 +116,12 @@
       "y": 1720,
       "height": 135,
       "layer": 4,
+      "collisionRadius": 48,
       "rotation": 0.2
     },
     {
       "asset": "Reed1.json",
-      "x": 1940,
+      "x": 1520,
       "y": 520,
       "height": 175,
       "layer": 5,
@@ -133,7 +136,7 @@
     },
     {
       "asset": "Reed1.json",
-      "x": 2450,
+      "x": 2030,
       "y": 890,
       "height": 165,
       "layer": 5,
@@ -148,7 +151,7 @@
     },
     {
       "asset": "Reed1.json",
-      "x": 2200,
+      "x": 1780,
       "y": 1260,
       "height": 150,
       "layer": 5,
@@ -163,7 +166,7 @@
     },
     {
       "asset": "WaterFlower.json",
-      "x": 2110,
+      "x": 1690,
       "y": 760,
       "height": 92,
       "layer": 5,
@@ -178,7 +181,7 @@
     },
     {
       "asset": "WaterFlower.json",
-      "x": 2370,
+      "x": 1950,
       "y": 1050,
       "height": 82,
       "layer": 5,
@@ -198,6 +201,7 @@
       "y": 1650,
       "height": 125,
       "layer": 5,
+      "collisionRadius": 34,
       "rotation": -0.08,
       "motion": {
         "y": 1.2,
@@ -212,6 +216,7 @@
       "y": 1510,
       "height": 145,
       "layer": 5,
+      "collisionRadius": 47,
       "rotation": 0.35
     },
     {
@@ -220,6 +225,7 @@
       "y": 1660,
       "height": 95,
       "layer": 5,
+      "collisionRadius": 34,
       "rotation": -0.2
     },
     {
@@ -228,7 +234,66 @@
       "y": 620,
       "height": 105,
       "layer": 5,
+      "collisionRadius": 39,
       "rotation": 0.12
+    },
+    {
+      "asset": "WaterFlower.json",
+      "x": 1600,
+      "y": 910,
+      "height": 74,
+      "layer": 5,
+      "motion": {
+        "x": 1.1,
+        "y": 1.6,
+        "rotation": 0.02,
+        "frequency": 0.75,
+        "phase": 4.2
+      }
+    },
+    {
+      "asset": "WaterFlower.json",
+      "x": 1870,
+      "y": 700,
+      "height": 68,
+      "layer": 5,
+      "motion": {
+        "x": 1.4,
+        "y": 1.5,
+        "rotation": 0.025,
+        "frequency": 0.95,
+        "phase": 5.1
+      }
+    },
+    {
+      "asset": "GrassPatch.json",
+      "x": 1610,
+      "y": 550,
+      "height": 185,
+      "layer": 1,
+      "rotation": -0.24,
+      "motion": {
+        "x": 1,
+        "y": 0.8,
+        "rotation": 0.008,
+        "frequency": 0.65,
+        "phase": 5.7
+      }
+    },
+    {
+      "asset": "GrassPatch.json",
+      "x": 2100,
+      "y": 1220,
+      "height": 210,
+      "layer": 1,
+      "rotation": 0.16,
+      "motion": {
+        "x": 1.4,
+        "y": 0.9,
+        "rotation": 0.01,
+        "frequency": 0.85,
+        "phase": 3.8
+      }
     }
   ]
 }

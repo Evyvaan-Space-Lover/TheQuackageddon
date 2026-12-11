@@ -1,20 +1,24 @@
 import { Input } from "./input.js";
-import { TurtleHorde } from "./turtle-enemies.js";
+import { TurtleHorde, TURTLE_TYPES } from "./turtle-enemies.js";
+import { canOccupyCircle, moveCircle } from "./collisions.js";
 
 const DEFAULT_WORLD = { width: 3000, height: 2100 };
-const CAT = `<div class="shop-cat"><svg viewBox="0 0 120 105" role="img" aria-label="A doodle cat shopkeeper"><path d="M22 42 16 12 43 27Q60 18 78 27L104 11 98 47Q108 74 86 87Q61 103 35 87Q11 71 22 42Z" fill="#d6bd91" stroke="#29291f" stroke-width="4" stroke-linejoin="round"/><path d="m25 27 18 13M96 27 78 40" stroke="#9e7856" stroke-width="4"/><path d="M39 55q7-8 14 0M69 55q7-8 14 0M56 68q4 5 8 0" fill="none" stroke="#29291f" stroke-width="3" stroke-linecap="round"/><path d="m60 62-5 4 10 0Z" fill="#a84236"/><path d="M25 68 7 64m19 12L8 82m87-14 18-5m-18 17 18 4" stroke="#29291f" stroke-width="2" stroke-linecap="round"/><path d="M44 86q16 9 32 0" fill="none" stroke="#29291f" stroke-width="2"/></svg><div><strong>THE CAT</strong><span>Keeper of the good stuff. Terrible accountant. Pay in pond shells.</span></div></div>`;
+const CAT = `<div class="shop-cat"><div><strong>LUNA</strong><span>Keeper of the good stuff. Pay in pond shells.</span></div></div>`;
 
 export class Game {
     constructor(canvas, johnRenderer, worldAssets = [], world = DEFAULT_WORLD, story = {}) {
         this.canvas = canvas; this.ctx = canvas.getContext("2d", { alpha: false });
         this.johnRenderer = johnRenderer; this.input = new Input(); this.worldAssets = worldAssets;
         this.world = { ...DEFAULT_WORLD, ...world }; this.camera = { x: 0, y: 0 };
-        this.player = { x: this.world.width / 2, y: this.world.height / 2, speed: 230, height: 145, faceX: 1, faceY: 0, moving: false, hp: 100, maxHp: 100, invulnerable: 0 };
+        this.player = { x: this.world.width / 2, y: this.world.height / 2, speed: 230, height: 145, faceX: 1, faceY: 0, moving: false, hp: 100, maxHp: 100, invulnerable: 0, damageReduction: 0, shellBonus: 0 };
         this.horde = new TurtleHorde(); this.story = story; this.wave = 0; this.coins = 0;
-        this.phase = "chronicle"; this.upgrades = { quack: 0, speed: 0, heart: 0 };
+        this.phase = "chronicle"; this.upgrades = { quack: 0, speed: 0, heart: 0, feather: 0, tea: 0, charm: 0 };
         this.attackDamage = 1; this.detail = 96; this.spawnQueue = []; this.spawnTimer = 0;
         this.attackTimer = 0; this.attackFlash = 0; this.lastTime = 0; this.elapsed = 0;
         this.running = false; this.width = 1; this.height = 1; this.dpr = 1;
+        this.solidObjects = worldAssets
+            .filter(item => Number.isFinite(item.collisionRadius) && item.collisionRadius > 0)
+            .map(item => ({ x: item.x, y: item.y, radius: item.collisionRadius }));
         this.ui = Object.fromEntries(["hud", "wave-readout", "health-fill", "health-text", "coin-readout", "screen", "screen-kicker", "screen-title", "screen-copy", "screen-extra", "screen-actions", "loading-screen", "error-screen", "error-message"].map(id => [id, document.getElementById(id)]));
         this.resize(); window.addEventListener("resize", () => this.resize()); this.showChronicle();
     }
@@ -48,7 +52,13 @@ export class Game {
         this.player.moving = Math.hypot(move.x, move.y) > .05;
         if (this.player.moving) {
             this.player.faceX = move.x; this.player.faceY = move.y;
-            this.player.x += move.x * this.player.speed * delta; this.player.y += move.y * this.player.speed * delta;
+            const blockers = [
+                ...this.solidObjects,
+                ...this.horde.enemies.map(enemy => ({
+                    x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(this.player.height)
+                }))
+            ];
+            moveCircle(this.player, move.x * this.player.speed * delta, move.y * this.player.speed * delta, this.player.height * .28, blockers);
         }
         const halfW = this.player.height * this.johnRenderer.bounds.width / this.johnRenderer.bounds.height / 2, halfH = this.player.height / 2;
         this.player.x = Math.max(halfW, Math.min(this.world.width - halfW, this.player.x));
@@ -58,7 +68,7 @@ export class Game {
         if (this.input.isActionDown("attack") && this.attackTimer <= 0) this.attack();
         this.spawnTimer -= delta;
         if (this.spawnQueue.length && this.spawnTimer <= 0) { this.spawnEnemy(this.spawnQueue.shift()); this.spawnTimer = .72; }
-        this.horde.update(delta, this.player, this.elapsed);
+        this.horde.update(delta, this.player, this.elapsed, this.solidObjects, this.player.height);
         for (const enemy of this.horde.enemies) {
             const distance = Math.hypot(enemy.x - this.player.x, enemy.y - this.player.y);
             if (distance < enemy.config.stop + 20 && enemy.attackCooldown <= 0) { enemy.attackCooldown = 1.05; this.hurtPlayer(enemy.config.damage); }
@@ -73,14 +83,15 @@ export class Game {
             const dx = enemy.x - this.player.x, dy = enemy.y - this.player.y, distance = Math.hypot(dx, dy) || 1;
             const facing = (dx * this.player.faceX + dy * this.player.faceY) / distance;
             if (distance > 155 || facing < -.12) continue;
-            if (enemy.takeDamage(this.attackDamage)) this.coins += enemy.config.reward;
+            if (enemy.takeDamage(this.attackDamage)) this.coins += enemy.config.reward + this.player.shellBonus;
         }
         this.horde.enemies = this.horde.enemies.filter(enemy => enemy.alive); this.updateHUD();
     }
 
     hurtPlayer(amount) {
         if (this.player.invulnerable > 0 || this.phase !== "wave") return;
-        this.player.hp = Math.max(0, this.player.hp - amount); this.player.invulnerable = .65;
+        const damage = Math.max(1, Math.ceil(amount * (1 - this.player.damageReduction)));
+        this.player.hp = Math.max(0, this.player.hp - damage); this.player.invulnerable = .65;
         if (!this.player.hp) this.showGameOver();
     }
 
@@ -104,9 +115,21 @@ export class Game {
     }
 
     spawnEnemy(type) {
-        const angle = (this.wave * .71 + this.horde.enemies.length * 2.4 + Math.random() * .6) % (Math.PI * 2);
-        const distance = 510, x = Math.max(100, Math.min(this.world.width - 100, this.player.x + Math.cos(angle) * distance));
-        const y = Math.max(100, Math.min(this.world.height - 100, this.player.y + Math.sin(angle) * distance));
+        const baseAngle = (this.wave * .71 + this.horde.enemies.length * 2.4 + Math.random() * .6) % (Math.PI * 2);
+        let x = this.player.x, y = this.player.y;
+        const radius = 40 * this.player.height * TURTLE_TYPES[type].size / 80;
+        const occupied = [
+            ...this.solidObjects,
+            ...this.horde.enemies.map(enemy => ({ x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(this.player.height) })),
+            { x: this.player.x, y: this.player.y, radius: this.player.height * .28 }
+        ];
+        for (let attempt = 0; attempt < 36; attempt++) {
+            const angle = baseAngle + attempt * 2.399;
+            const distance = 510 + attempt % 3 * 45;
+            x = Math.max(100, Math.min(this.world.width - 100, this.player.x + Math.cos(angle) * distance));
+            y = Math.max(100, Math.min(this.world.height - 100, this.player.y + Math.sin(angle) * distance));
+            if (canOccupyCircle(x, y, radius, occupied)) break;
+        }
         const enemy = this.horde.spawn(type, x, y, this.wave * 1.13 + this.horde.enemies.length);
         const boost = 1 + Math.min((this.wave - 1) * .035, .55);
         enemy.config = { ...enemy.config, speed: enemy.config.speed * boost };
@@ -143,7 +166,7 @@ export class Game {
 
     showMenu(reward = 0) {
         this.phase = "menu";
-        this.showScreen("THE POND IS QUIET. FOR NOW.", `WAVE ${String(this.wave).padStart(2, "0")} CLEARED`, [reward ? `You earned ${reward} pond shells for finishing the wave.` : "The next wave is ready when you are.", "Visit the cat for an upgrade, or head straight back into the pond."]);
+        this.showScreen("THE POND IS QUIET. FOR NOW.", `WAVE ${String(this.wave).padStart(2, "0")} CLEARED`, [reward ? `You earned ${reward} pond shells for finishing the wave.` : "The next wave is ready when you are.", "Visit Luna's counter for an upgrade, or head straight back into the pond."]);
         this.addButton("NEXT WAVE", () => this.startWave()); this.addButton("VISIT THE CAT", () => this.showShop(), { secondary: true });
         const extra = this.ui["screen-extra"];
         extra.innerHTML = `<div class="detail-setting"><label for="detail-range">FOURIER CIRCLES / DETAIL</label><output id="detail-value">${this.detail} / 256</output><input id="detail-range" type="range" min="8" max="256" step="8" value="${this.detail}"></div>`;
@@ -153,12 +176,16 @@ export class Game {
     }
 
     showShop() {
-        this.phase = "shop"; this.showScreen("A SMALL BUSINESS WITH SHARP CLAWS", "THE CAT'S SHOP", ["The cat has no idea what a receipt is. The prices are real, though."]);
+        this.phase = "shop";
+        this.showScreen("LUNA'S POND-SIDE COUNTER", "LUNA'S SHOP", ["Luna keeps the useful things under the counter. Pick something out; she is watching the till very closely."]);
         this.ui["screen-extra"].innerHTML = CAT + `<p class="shop-balance">YOU HAVE ${this.coins} POND SHELLS</p>`;
         const stock = [
             { key: "quack", title: "LOUDER QUACK", desc: "Your attacks hit harder.", cost: 12, max: 4 },
             { key: "speed", title: "FASTER FEET", desc: "Move around the pond faster.", cost: 10, max: 4 },
-            { key: "heart", title: "EXTRA HEART", desc: "More health, plus a little healing.", cost: 15, max: 3 }
+            { key: "heart", title: "EXTRA HEART", desc: "Raise your maximum health and mend a little.", cost: 15, max: 3 },
+            { key: "feather", title: "DOWNY COAT", desc: "Take 8% less damage per coat.", cost: 16, max: 3 },
+            { key: "tea", title: "POND-MINT TEA", desc: "A warm cup restores 35 health.", cost: 9, max: 5 },
+            { key: "charm", title: "SHELL LUCK CHARM", desc: "Find 2 extra shells for every turtle defeated.", cost: 20, max: 3 }
         ];
         for (const item of stock) {
             const level = this.upgrades[item.key], cost = item.cost + level * 8;
@@ -179,18 +206,22 @@ export class Game {
         if (key === "quack") this.attackDamage++;
         if (key === "speed") this.player.speed += 25;
         if (key === "heart") { this.player.maxHp += 25; this.player.hp = Math.min(this.player.maxHp, this.player.hp + 25); }
+        if (key === "feather") this.player.damageReduction = Math.min(.24, this.player.damageReduction + .08);
+        if (key === "tea") this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
+        if (key === "charm") this.player.shellBonus += 2;
         this.showShop();
     }
 
     showGameOver() {
         this.phase = "over"; this.ui.hud.hidden = true;
-        this.showScreen("THE SHELL REGIME GOT THE BETTER OF YOU", "POND'S CLOSED.", [`You made it to wave ${this.wave} and collected ${this.coins} pond shells. The cat says you still owe for that last upgrade.`]);
+        this.showScreen("THE SHELL REGIME GOT THE BETTER OF YOU", "POND'S CLOSED.", [`You made it to wave ${this.wave} and collected ${this.coins} pond shells. Luna says you still owe for that last upgrade.`]);
         this.addButton("START A NEW RUN", () => this.resetRun());
     }
 
     resetRun() {
-        this.wave = 0; this.coins = 0; this.upgrades = { quack: 0, speed: 0, heart: 0 };
+        this.wave = 0; this.coins = 0; this.upgrades = { quack: 0, speed: 0, heart: 0, feather: 0, tea: 0, charm: 0 };
         this.attackDamage = 1; this.player.speed = 230; this.player.maxHp = 100; this.player.hp = 100;
+        this.player.damageReduction = 0; this.player.shellBonus = 0;
         this.player.x = this.world.width / 2; this.player.y = this.world.height / 2; this.horde = new TurtleHorde();
         this.spawnQueue = []; this.spawnTimer = 0; this.attackTimer = 0; this.attackFlash = 0; this.updateCamera(true); this.showChronicle();
     }
@@ -210,9 +241,9 @@ export class Game {
     }
 
     draw() {
-        const ctx = this.ctx; ctx.clearRect(0, 0, this.width, this.height); ctx.fillStyle = "#dce4bd"; ctx.fillRect(0, 0, this.width, this.height);
+        const ctx = this.ctx; ctx.clearRect(0, 0, this.width, this.height); ctx.fillStyle = "#e7e5df"; ctx.fillRect(0, 0, this.width, this.height);
         ctx.save(); ctx.translate(-this.camera.x, -this.camera.y);
-        ctx.fillStyle = "#dce4bd"; ctx.fillRect(0, 0, this.world.width, this.world.height);
+        ctx.fillStyle = "#c5cfb2"; ctx.fillRect(0, 0, this.world.width, this.world.height);
         this.drawGroundMarks(ctx); this.drawWorld(ctx); this.horde.draw(ctx, this.elapsed, this.player.height); this.drawPlayer(ctx);
         ctx.strokeStyle = "#58684b"; ctx.lineWidth = 8; ctx.strokeRect(0, 0, this.world.width, this.world.height);
         ctx.restore(); this.drawMinimap();
@@ -243,13 +274,29 @@ export class Game {
 
     drawWaterRipples(ctx, item) {
         const t = this.elapsed;
-        ctx.save(); ctx.strokeStyle = "#dce9d0"; ctx.lineWidth = 2;
+        ctx.save(); ctx.strokeStyle = "#e8ead5"; ctx.lineWidth = 2;
         for (let i = 0; i < 3; i++) {
             const phase = (t * 24 + i * 105) % 210, radius = 12 + phase;
-            ctx.globalAlpha = .24 * (1 - phase / 210);
+            ctx.globalAlpha = .3 * (1 - phase / 210);
             ctx.beginPath();
             ctx.ellipse(item.x + Math.sin(t * .55 + i) * item.height * .12, item.y + Math.cos(t * .43 + i * 2) * item.height * .1, radius * .72, radius * .28, -.2, 0, Math.PI * 2);
             ctx.stroke();
+        }
+        const pads = [
+            { x: -.23, y: -.11, size: .075, angle: -.15 },
+            { x: .2, y: -.26, size: .06, angle: .25 },
+            { x: .28, y: .16, size: .07, angle: -.3 }
+        ];
+        for (const pad of pads) {
+            const x = item.x + pad.x * item.height, y = item.y + pad.y * item.height;
+            const rx = pad.size * item.height, ry = rx * .58;
+            ctx.globalAlpha = .95;
+            ctx.fillStyle = "#8ea36e"; ctx.strokeStyle = "#526c4b"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(x, y, rx, ry, pad.angle, .12, Math.PI * 1.88);
+            ctx.lineTo(x, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.globalAlpha = .5; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + rx * .35, y - ry * .18, x + rx * .78, y - ry * .36); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - rx * .12, y + ry * .35, x - rx * .53, y + ry * .45); ctx.stroke();
         }
         ctx.restore();
     }

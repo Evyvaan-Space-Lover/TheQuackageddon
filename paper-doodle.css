@@ -1,0 +1,499 @@
+@font-face {
+  font-family: "Blankenburg";
+  src: url("assets/fonts/Blankenburg.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ink: #383333;
+  --paper: #fffefa;
+  --paper2: #e9e7e4;
+  --red: #b94147;
+  --green: #596c5a;
+  --gold: #d7bc76;
+  --shadow: 4px 4px 0 #38333335;
+  font-family: "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+}
+
+html,
+body,
+button,
+input,
+#game-shell {
+  font-family: "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+}
+
+html,
+body,
+#game-shell {
+  background: #e8e7e5;
+  color: var(--ink);
+}
+
+.paper-card,
+.loading-card,
+.hud-chip,
+.health-box,
+.shop-cat,
+.shop-item,
+.detail-setting,
+.choice-button,
+.attack-button,
+.dodge-button {
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 2px 5px 3px 4px;
+  box-shadow: 3px 4px 0 #38333338;
+}
+
+.paper-card,
+.loading-card {
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, transparent 0 35px, #b9414744 36px, transparent 38px),
+    repeating-linear-gradient(0deg, transparent 0 27px, #7a85821c 28px, transparent 29px),
+    radial-gradient(#4e4b4810 .7px, transparent .9px);
+  background-size: auto, auto, 9px 10px;
+  transform: rotate(-.35deg);
+  box-shadow: 2px 3px 0 #38333330, 8px 10px 0 #38333320;
+}
+
+.screen.crawl .paper-card {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, transparent 0 35px, #b9414744 36px, transparent 38px),
+    repeating-linear-gradient(0deg, transparent 0 27px, #7a85821c 28px, transparent 29px),
+    radial-gradient(#4e4b4810 .7px, transparent .9px);
+}
+
+.screen.crawl .screen-copy {
+  color: #423e3d;
+  font: 18px/1.6 "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+}
+
+.paper-card {
+  width: min(700px, 100%);
+  max-height: 100%;
+  padding: clamp(24px, 5vw, 44px);
+}
+
+.paper-card::before {
+  inset: 9px;
+  border: 1px dashed #7c7771a8;
+  border-radius: 1px 5px 2px 4px;
+  transform: rotate(.25deg);
+}
+
+.paper-card::after {
+  content: "✳";
+  position: absolute;
+  top: 9px;
+  right: 20px;
+  color: #b94147;
+  font: 30px "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  transform: rotate(12deg);
+}
+
+.paper-card > *,
+.loading-card > * {
+  position: relative;
+}
+
+.paper-card h1,
+.loading-card h1 {
+  color: #8c343f;
+  font-family: "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  font-size: clamp(40px, 8vw, 70px);
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: 1px 1px 0 #696262;
+  background: linear-gradient(100deg, #ba3f48, #8b5a9e 35%, #467e91 62%, #b44442 82%, #d2a645);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transform: rotate(-.5deg);
+}
+
+.kicker,
+.screen-foot,
+.screen-copy,
+.shop-balance,
+.shop-item,
+.detail-setting,
+.loading-card p,
+.loading-card button {
+  font-family: "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  letter-spacing: 0;
+}
+
+.kicker {
+  color: #a63c43;
+  font-size: 19px;
+}
+
+.screen-copy,
+.screen.crawl .screen-copy {
+  color: #423e3d;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.screen-foot {
+  color: #605b5a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.hud-chip,
+.health-box {
+  background-color: #fffefa;
+  background-image: repeating-linear-gradient(0deg, transparent 0 17px, #84807b16 18px, transparent 19px);
+  font-family: "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  font-size: 17px;
+  transform: rotate(-.8deg);
+}
+
+#coin-readout {
+  color: #a63c43;
+  transform: rotate(1deg);
+}
+
+.health-track {
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: #dedbd8;
+}
+
+.health-track i {
+  background: linear-gradient(90deg, #b94147, #d29b86);
+}
+
+.choice-button,
+.loading-card button {
+  min-height: 46px;
+  padding: 8px 15px;
+  background: #fffefa;
+  color: #842f38;
+  font: 700 20px/1.2 "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  letter-spacing: 0;
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+
+.choice-button:nth-child(odd) {
+  transform: rotate(-.8deg);
+}
+
+.choice-button:nth-child(even) {
+  transform: rotate(.6deg);
+}
+
+.choice-button.secondary {
+  background: #e9e7e4;
+  color: #403c3b;
+}
+
+.choice-button:hover:not(:disabled) {
+  transform: translate(-2px, -2px) rotate(0);
+  background: #f8ecea;
+  box-shadow: 5px 6px 0 #38333338;
+}
+
+.choice-button:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 2px 0 #38333338;
+}
+
+.choice-button:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px dashed #b94147;
+  outline-offset: 3px;
+}
+
+.shop-cat,
+.shop-item,
+.detail-setting {
+  background-color: #fffefa;
+  background-image: repeating-linear-gradient(0deg, transparent 0 23px, #84807b15 24px, transparent 25px);
+}
+
+.shop-balance {
+  color: #963b40;
+  font-size: 19px;
+}
+
+.shop-item {
+  min-width: 0;
+  gap: 10px;
+  padding: 12px 8px;
+  border-style: dashed;
+}
+
+.shop-item strong {
+  display: block;
+  color: #923841;
+  font-family: "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  font-size: 18px;
+}
+
+.shop-item small {
+  color: #514d4b;
+  font: 15px/1.4 "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+}
+
+.shop-item .choice-button {
+  flex: 0 0 auto;
+  min-width: 84px;
+  font-size: 16px;
+}
+
+.luna-shop-card {
+  display: block !important;
+  margin: 12px 0 20px;
+  padding: 12px !important;
+  border: 1px dashed #5b5652 !important;
+  border-radius: 2px !important;
+  background: #eeece9 !important;
+  box-shadow: 3px 4px 0 #38333320 !important;
+  transform: rotate(.3deg) !important;
+}
+
+.shopkeeper-scene {
+  position: relative;
+  width: min(100%, 390px);
+  height: clamp(190px, 35vw, 280px);
+  margin: 0 auto;
+  overflow: hidden;
+  border: 2px solid #494442;
+  background:
+    radial-gradient(ellipse at 50% 20%, #fffefa 0 38%, transparent 39%),
+    repeating-linear-gradient(0deg, #e8e6e2 0 20px, #d8d5d1 21px 22px);
+  box-shadow: inset 0 0 0 5px #fffefa, 2px 3px 0 #38333328;
+}
+
+.luna-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  border: 0;
+  background: #e8e6e2;
+}
+
+.luna-name-tag {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  right: auto;
+  bottom: auto;
+  padding: 4px 12px;
+  border: 1px solid #383333;
+  background: #fffefa;
+  color: #953941;
+  font: 700 22px "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  transform: rotate(-3deg);
+}
+
+.shop-counter {
+  position: absolute;
+  z-index: 3;
+  right: -3px;
+  bottom: -3px;
+  left: -3px;
+  min-height: 67px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #383333;
+  border-top: 4px double #383333;
+  background:
+    repeating-linear-gradient(4deg, #c9c4bf 0 13px, #b9b3ad 14px 16px),
+    #c9c4bf;
+  color: #393434;
+  font: 700 20px "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  text-shadow: 1px 1px #fffefa;
+}
+
+.touch-controls {
+  z-index: 5;
+}
+
+.virtual-joystick {
+  background: #fffefa9e;
+  border: 2px dashed #383333;
+  border-radius: 48% 52% 51% 49%;
+  box-shadow: 2px 3px 0 #3833332b;
+}
+
+.virtual-joystick::after {
+  border-color: #77716c8c;
+}
+
+#joystick-knob {
+  border: 2px solid #383333;
+  border-radius: 46% 54% 51% 49%;
+  background: #e8e6e2;
+  box-shadow: 2px 2px 0 #38333325;
+}
+
+.attack-button,
+.dodge-button {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  border: 2px solid #383333;
+  border-radius: 48% 52% 46% 54% / 52% 45% 55% 48%;
+  background: #fffefa;
+  color: #9c333d;
+  box-shadow: 3px 4px 0 #38333342;
+  font: 700 18px/1 "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  letter-spacing: 0;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: rotate(-3deg);
+}
+
+.attack-button {
+  right: max(18px, env(safe-area-inset-right));
+  width: 84px;
+  height: 84px;
+  background: #f0e2e0;
+  color: #a33139;
+}
+
+.dodge-button {
+  right: calc(max(18px, env(safe-area-inset-right)) + 96px);
+  width: 68px;
+  height: 68px;
+  transform: rotate(3deg);
+}
+
+.attack-button:active,
+.dodge-button:active {
+  transform: translate(2px, 2px) rotate(0);
+  box-shadow: 1px 2px 0 #38333342;
+}
+
+.loading-screen,
+.error-screen {
+  background: #e8e7e5;
+}
+
+.loading-card {
+  border: 2px solid var(--ink);
+  border-radius: 2px 5px 3px 4px;
+}
+
+.duck-mark {
+  font: 700 43px "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+  background: linear-gradient(100deg, #b94147, #885691, #477b88, #b94147);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.error-screen button {
+  background: #f0e2e0;
+  color: #8e3138;
+  font: 700 19px "Blankenburg", "Old English Text MT", "FreeSerif", serif;
+}
+
+@media (pointer: fine) and (min-width: 801px) {
+  .touch-controls {
+    display: block !important;
+  }
+
+  .virtual-joystick {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .paper-card {
+    padding: 22px 18px 22px 44px;
+  }
+
+  .paper-card h1 {
+    font-size: clamp(38px, 10vw, 58px);
+  }
+
+  .screen-copy,
+  .screen.crawl .screen-copy {
+    font-size: 16px;
+  }
+
+  .shop-item {
+    align-items: flex-start;
+  }
+
+  .shop-item strong {
+    font-size: 16px;
+  }
+
+  .shop-item small {
+    font-size: 13px;
+  }
+
+  .shop-item .choice-button {
+    min-width: 72px;
+    padding: 7px 8px;
+    font-size: 14px;
+  }
+
+  .attack-button {
+    width: 72px;
+    height: 72px;
+    font-size: 16px;
+  }
+
+  .dodge-button {
+    right: calc(max(18px, env(safe-area-inset-right)) + 82px);
+    width: 60px;
+    height: 60px;
+    font-size: 15px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .paper-card {
+    padding-top: 15px;
+    padding-bottom: 15px;
+    transform: none;
+  }
+
+  .paper-card h1 {
+    font-size: 42px;
+  }
+
+  .screen-copy,
+  .screen.crawl .screen-copy {
+    max-height: 24vh;
+    overflow: auto;
+    font-size: 14px;
+  }
+
+  .attack-button {
+    width: 68px;
+    height: 68px;
+    bottom: 14px;
+  }
+
+  .dodge-button {
+    width: 54px;
+    height: 54px;
+    right: calc(max(18px, env(safe-area-inset-right)) + 78px);
+    bottom: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

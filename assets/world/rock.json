@@ -10,8 +10,8 @@
   "layers": [
     {
       "name": "body",
-      "fill": "#eba54b",
-      "stroke": "#f09d22",
+      "fill": "#89877e",
+      "stroke": "#68665f",
       "strokeWidth": 2,
       "keyframes": [
         {
