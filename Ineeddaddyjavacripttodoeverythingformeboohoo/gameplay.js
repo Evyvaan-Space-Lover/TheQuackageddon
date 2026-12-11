@@ -47,7 +47,8 @@ export function addDodgeAndCombat(game) {
 
     const originalAttack = game.attack.bind(game);
     game.attack = () => {
-        const charged = combo > 0 && combo % 4 === 3;\n        game.audio?.play("quack");
+        const charged = combo > 0 && combo % 4 === 3;
+        game.audio?.play("quack");
         combo++;
         game.attackTimer = charged ? .48 : .3;
         game.attackFlash = charged ? .34 : .24;

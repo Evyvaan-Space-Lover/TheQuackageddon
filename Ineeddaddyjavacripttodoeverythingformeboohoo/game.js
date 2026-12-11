@@ -114,7 +114,8 @@ export class Game {
         this.horde.update(delta, this.player, this.elapsed, solidObjects, this.player.height);
         for (const enemy of this.horde.enemies) {
             const distance = Math.hypot(enemy.x - this.player.x, enemy.y - this.player.y);
-            const reach = Math.max(enemy.config.stop + 42, enemy.getCollisionRadius(this.player.height) + this.player.height * .28 + 42);\n            if (distance <= reach && enemy.attackCooldown <= 0) { enemy.attackCooldown = .95; this.hurtPlayer(enemy.config.damage); }
+            const reach = Math.max(enemy.config.stop + 42, enemy.getCollisionRadius(this.player.height) + this.player.height * .28 + 42);
+          if (distance <= reach && enemy.attackCooldown <= 0) { enemy.attackCooldown = .95; this.hurtPlayer(enemy.config.damage); }
         }
         this.updateCamera(false, delta); this.updateHUD();
         if (!this.spawnQueue.length && !this.horde.livingCount) this.finishWave();
