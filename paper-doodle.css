@@ -548,112 +548,30 @@ input:focus-visible {
   margin: 0;
   overflow: hidden;
   border-bottom: 4px solid #fff;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 46px, #c59c3e30 47px 50px),
-    linear-gradient(#f4d75a 0 80%, #dfb942 80% 100%);
+  background: linear-gradient(90deg, #543923, #987044 50%, #543923);
 }
 
-.shop-scene::after {
+.shop-background {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 17%;
-  border-top: 4px solid #77501f;
-  background: repeating-linear-gradient(0deg, #bc8032 0 14px, #a76e2a 15px 18px);
-  content: "";
-}
-
-.shop-sign {
-  position: absolute;
-  z-index: 4;
-  top: 7%;
-  left: 50%;
-  padding: 6px 12px;
-  transform: translateX(-50%);
-  border: 3px solid #4d381c;
-  background: #fff0a3;
-  color: #342414;
-  font: 900 clamp(11px, 1.6vw, 16px)/1 "Courier New", monospace;
-  letter-spacing: 1px;
-  white-space: nowrap;
-}
-
-.shop-shelf {
-  position: absolute;
-  z-index: 1;
-  bottom: 21%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  width: 28%;
-  height: 46%;
-  padding: 8px 6px 0;
-  border: 4px solid #885e25;
-  border-bottom-width: 9px;
-  background: #edcc67;
-  box-shadow: inset 0 0 0 3px #f7e69a, 4px 4px 0 #71531c44;
-}
-
-.shop-shelf-1 {
-  left: 3%;
-}
-
-.shop-shelf-2 {
-  right: 3%;
-  width: 24%;
-  height: 37%;
-}
-
-.shop-product {
-  width: 24%;
-  height: 42%;
-  border: 2px solid #624b2b;
-  background: #b94a36;
-}
-
-.shop-product-2 {
-  height: 56%;
-  background: #75944c;
-}
-
-.shop-product-3 {
-  height: 34%;
-  background: #e8a43e;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
 }
 
 .luna-portrait {
   position: absolute;
   z-index: 2;
-  bottom: 12%;
+  bottom: 0;
   left: 50%;
-  width: min(31%, 230px);
-  height: 79%;
+  width: min(45%, 340px);
+  height: 88%;
   transform: translateX(-50%);
-  border: 3px solid #201912;
-  border-bottom: 0;
-  background: #e9c34c;
+  background: transparent;
   object-fit: cover;
   object-position: center 32%;
   image-rendering: pixelated;
-}
-
-.shop-counter {
-  position: absolute;
-  z-index: 3;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 18%;
-  border: 4px solid #68451e;
-  border-bottom: 0;
-  background: repeating-linear-gradient(0deg, #d39a43 0 12px, #bc7c31 13px 16px);
-  color: #392718;
-  font: 900 clamp(10px, 1.4vw, 14px)/1 "Courier New", monospace;
-  letter-spacing: 1px;
 }
 
 .shop-dialogue {

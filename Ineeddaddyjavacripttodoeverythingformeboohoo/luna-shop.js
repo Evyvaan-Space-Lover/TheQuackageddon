@@ -1,27 +1,16 @@
 const LUNA_IMAGE = new URL("../../assets/characters/1000009531.png", import.meta.url);
+const SHOP_BACKGROUND = new URL("../../assets/world/empty-rustic-wooden-table-blurred-600w-2693518413.jpg", import.meta.url);
 
 export function createLunaShopkeeper() {
     const scene = document.createElement("figure");
     scene.className = "shop-scene";
     scene.setAttribute("aria-label", "Luna stands behind her pond-shop counter");
 
-    const sign = document.createElement("div");
-    sign.className = "shop-sign";
-    sign.textContent = "LUNA'S POND GOODS";
-
-    const shelves = document.createElement("div");
-    shelves.className = "shop-shelves";
-    shelves.setAttribute("aria-hidden", "true");
-    for (let shelfIndex = 0; shelfIndex < 2; shelfIndex++) {
-        const shelf = document.createElement("div");
-        shelf.className = `shop-shelf shop-shelf-${shelfIndex + 1}`;
-        for (let itemIndex = 0; itemIndex < 3; itemIndex++) {
-            const product = document.createElement("span");
-            product.className = `shop-product shop-product-${itemIndex + 1}`;
-            shelf.append(product);
-        }
-        shelves.append(shelf);
-    }
+    const background = document.createElement("img");
+    background.className = "shop-background";
+    background.src = SHOP_BACKGROUND.href;
+    background.alt = "Blurred shop shelves and a rustic wooden tabletop with a Shutterstock watermark.";
+    background.decoding = "async";
 
     const portrait = document.createElement("img");
     portrait.className = "luna-portrait";
@@ -29,11 +18,6 @@ export function createLunaShopkeeper() {
     portrait.alt = "Luna, the cat who runs the pond shop";
     portrait.decoding = "async";
 
-    const counter = document.createElement("div");
-    counter.className = "shop-counter";
-    counter.textContent = "LUNA'S COUNTER";
-    counter.setAttribute("aria-hidden", "true");
-
-    scene.append(sign, shelves, portrait, counter);
+    scene.append(background, portrait);
     return scene;
 }
