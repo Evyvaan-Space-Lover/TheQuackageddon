@@ -1,9 +1,22 @@
 import { Input } from "./input.js";
 import { TurtleHorde, TURTLE_TYPES } from "./turtle-enemies.js";
 import { canOccupyCircle, moveCircle } from "./collisions.js";
+import { createLunaShopkeeper } from "./luna-shop.js";
 
 const DEFAULT_WORLD = { width: 3000, height: 2100 };
-const CAT = `<div class="shop-cat"><div><strong>LUNA</strong><span>Keeper of the good stuff. Pay in pond shells.</span></div></div>`;
+const SHOP_STOCK = [
+    { key: "quack", title: "LOUDER QUACK", desc: "Your attacks hit harder.", cost: 12, max: 4 },
+    { key: "speed", title: "FASTER FEET", desc: "Move around the pond faster.", cost: 10, max: 4 },
+    { key: "heart", title: "EXTRA HEART", desc: "Raise your maximum health and mend a little.", cost: 15, max: 3 },
+    { key: "feather", title: "DOWNY COAT", desc: "Take 8% less damage per coat.", cost: 16, max: 3 },
+    { key: "tea", title: "POND-MINT TEA", desc: "A warm cup restores 35 health.", cost: 9, max: 5 },
+    { key: "charm", title: "SHELL LUCK CHARM", desc: "Find 2 extra shells for every turtle defeated.", cost: 20, max: 3 }
+];
+const LUNA_TALKS = [
+    "I keep the tea on the left. The duckweed tea is on the right. Please do not mix them up.",
+    "The pond has a strict no-shell-credit policy. I made that policy.",
+    "If you hear a very loud quack, that is probably you. I sell earplugs, but not today."
+];
 
 export class Game {
     constructor(canvas, johnRenderer, worldAssets = [], world = DEFAULT_WORLD, story = {}) {
@@ -16,11 +29,37 @@ export class Game {
         this.attackDamage = 1; this.detail = 96; this.spawnQueue = []; this.spawnTimer = 0;
         this.attackTimer = 0; this.attackFlash = 0; this.lastTime = 0; this.elapsed = 0;
         this.running = false; this.width = 1; this.height = 1; this.dpr = 1;
-        this.solidObjects = worldAssets
-            .filter(item => Number.isFinite(item.collisionRadius) && item.collisionRadius > 0)
-            .map(item => ({ x: item.x, y: item.y, radius: item.collisionRadius }));
+        this.solidAssets = worldAssets.filter(item => item.collider).map(item => {
+            const { type, scaleX, scaleY } = item.collider;
+            if (type !== "ellipse" || !Number.isFinite(scaleX) || scaleX <= 0 || !Number.isFinite(scaleY) || scaleY <= 0) {
+                throw new Error(`Invalid collider for pond asset: ${item.asset}`);
+            }
+            return {
+                item,
+                radiusX: item.renderer.bounds.width / item.renderer.bounds.height * item.height * scaleX / 2,
+                radiusY: item.height * scaleY / 2
+            };
+        });
+        this.shopTalkIndex = 0;
         this.ui = Object.fromEntries(["hud", "wave-readout", "health-fill", "health-text", "coin-readout", "screen", "screen-kicker", "screen-title", "screen-copy", "screen-extra", "screen-actions", "loading-screen", "error-screen", "error-message"].map(id => [id, document.getElementById(id)]));
         this.resize(); window.addEventListener("resize", () => this.resize()); this.showChronicle();
+    }
+
+    getSolidObjects() {
+        return this.solidAssets.map(({ item, radiusX, radiusY }) => {
+            const motion = item.motion || {};
+            const phase = motion.phase || 0;
+            const sway = Math.sin(this.elapsed * (motion.frequency || .8) + phase);
+            const pulse = 1 + Math.sin(this.elapsed * (motion.frequencyY || 1.1) + phase) * (motion.scale || 0);
+            return {
+                type: "ellipse",
+                x: item.x + sway * (motion.x || 0),
+                y: item.y + Math.sin(this.elapsed * (motion.frequencyY || 1.1) + phase) * (motion.y || 0),
+                radiusX: radiusX * pulse,
+                radiusY: radiusY * pulse,
+                rotation: (item.rotation || 0) + sway * (motion.rotation || 0)
+            };
+        });
     }
 
     resize() {
@@ -50,12 +89,13 @@ export class Game {
         if (this.phase !== "wave") return;
         const move = this.input.getMovement();
         this.player.moving = Math.hypot(move.x, move.y) > .05;
+        const solidObjects = this.getSolidObjects();
         if (this.player.moving) {
             this.player.faceX = move.x; this.player.faceY = move.y;
             const blockers = [
-                ...this.solidObjects,
+                ...solidObjects,
                 ...this.horde.enemies.map(enemy => ({
-                    x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(this.player.height)
+                    type: "circle", x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(this.player.height)
                 }))
             ];
             moveCircle(this.player, move.x * this.player.speed * delta, move.y * this.player.speed * delta, this.player.height * .28, blockers);
@@ -68,7 +108,7 @@ export class Game {
         if (this.input.isActionDown("attack") && this.attackTimer <= 0) this.attack();
         this.spawnTimer -= delta;
         if (this.spawnQueue.length && this.spawnTimer <= 0) { this.spawnEnemy(this.spawnQueue.shift()); this.spawnTimer = .72; }
-        this.horde.update(delta, this.player, this.elapsed, this.solidObjects, this.player.height);
+        this.horde.update(delta, this.player, this.elapsed, solidObjects, this.player.height);
         for (const enemy of this.horde.enemies) {
             const distance = Math.hypot(enemy.x - this.player.x, enemy.y - this.player.y);
             if (distance < enemy.config.stop + 20 && enemy.attackCooldown <= 0) { enemy.attackCooldown = 1.05; this.hurtPlayer(enemy.config.damage); }
@@ -119,17 +159,36 @@ export class Game {
         let x = this.player.x, y = this.player.y;
         const radius = 40 * this.player.height * TURTLE_TYPES[type].size / 80;
         const occupied = [
-            ...this.solidObjects,
-            ...this.horde.enemies.map(enemy => ({ x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(this.player.height) })),
-            { x: this.player.x, y: this.player.y, radius: this.player.height * .28 }
+            ...this.getSolidObjects(),
+            ...this.horde.enemies.map(enemy => ({ type: "circle", x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(this.player.height) })),
+            { type: "circle", x: this.player.x, y: this.player.y, radius: this.player.height * .28 }
         ];
-        for (let attempt = 0; attempt < 36; attempt++) {
-            const angle = baseAngle + attempt * 2.399;
-            const distance = 510 + attempt % 3 * 45;
-            x = Math.max(100, Math.min(this.world.width - 100, this.player.x + Math.cos(angle) * distance));
-            y = Math.max(100, Math.min(this.world.height - 100, this.player.y + Math.sin(angle) * distance));
-            if (canOccupyCircle(x, y, radius, occupied)) break;
+        let found = false;
+        for (let ring = 0; ring < 4 && !found; ring++) {
+            for (let attempt = 0; attempt < 36; attempt++) {
+                const angle = baseAngle + attempt * 2.399;
+                const distance = 510 + ring * 180 + attempt % 3 * 45;
+                x = Math.max(radius + 8, Math.min(this.world.width - radius - 8, this.player.x + Math.cos(angle) * distance));
+                y = Math.max(radius + 8, Math.min(this.world.height - radius - 8, this.player.y + Math.sin(angle) * distance));
+                if (canOccupyCircle(x, y, radius, occupied)) {
+                    found = true;
+                    break;
+                }
+            }
         }
+        if (!found) {
+            const spacing = Math.max(80, radius * 2 + 12);
+            for (let scanY = spacing; scanY < this.world.height && !found; scanY += spacing) {
+                for (let scanX = spacing; scanX < this.world.width; scanX += spacing) {
+                    if (!canOccupyCircle(scanX, scanY, radius, occupied)) continue;
+                    x = scanX;
+                    y = scanY;
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found) throw new Error(`Unable to find a safe place to spawn a ${type}.`);
         const enemy = this.horde.spawn(type, x, y, this.wave * 1.13 + this.horde.enemies.length);
         const boost = 1 + Math.min((this.wave - 1) * .035, .55);
         enemy.config = { ...enemy.config, speed: enemy.config.speed * boost };
@@ -175,33 +234,114 @@ export class Game {
         slider.addEventListener("change", () => { this.detail = Number(slider.value); this.johnRenderer.setDetail(this.detail); for (const item of this.worldAssets) item.renderer.setDetail(this.detail); });
     }
 
-    showShop() {
+    showShop(view = "menu", dialogue = "Luna wipes a spot on the counter. What can she get you?") {
         this.phase = "shop";
-        this.showScreen("LUNA'S POND-SIDE COUNTER", "LUNA'S SHOP", ["Luna keeps the useful things under the counter. Pick something out; she is watching the till very closely."]);
-        this.ui["screen-extra"].innerHTML = CAT + `<p class="shop-balance">YOU HAVE ${this.coins} POND SHELLS</p>`;
-        const stock = [
-            { key: "quack", title: "LOUDER QUACK", desc: "Your attacks hit harder.", cost: 12, max: 4 },
-            { key: "speed", title: "FASTER FEET", desc: "Move around the pond faster.", cost: 10, max: 4 },
-            { key: "heart", title: "EXTRA HEART", desc: "Raise your maximum health and mend a little.", cost: 15, max: 3 },
-            { key: "feather", title: "DOWNY COAT", desc: "Take 8% less damage per coat.", cost: 16, max: 3 },
-            { key: "tea", title: "POND-MINT TEA", desc: "A warm cup restores 35 health.", cost: 9, max: 5 },
-            { key: "charm", title: "SHELL LUCK CHARM", desc: "Find 2 extra shells for every turtle defeated.", cost: 20, max: 3 }
-        ];
-        for (const item of stock) {
-            const level = this.upgrades[item.key], cost = item.cost + level * 8;
-            const row = document.createElement("div"); row.className = "shop-item";
-            const info = document.createElement("div"), title = document.createElement("strong"), desc = document.createElement("small");
-            title.textContent = `${item.title} · LV ${level}/${item.max}`; desc.textContent = item.desc; info.append(title, desc);
-            const button = document.createElement("button"); button.className = "choice-button"; button.type = "button";
-            button.textContent = level >= item.max ? "MAXED OUT" : `BUY · ${cost}`;
-            button.disabled = level >= item.max || this.coins < cost; button.addEventListener("click", () => this.buyUpgrade(item.key, cost));
-            row.append(info, button); this.ui["screen-extra"].append(row);
+        this.showScreen("", "", [], "shop-screen");
+
+        const layout = document.createElement("section");
+        layout.className = "shop-layout";
+        layout.setAttribute("aria-label", "Luna's pond shop");
+        layout.append(createLunaShopkeeper());
+
+        const panel = document.createElement("div");
+        panel.className = "shop-dialogue";
+        const message = document.createElement("p");
+        message.className = "shop-message";
+        message.textContent = dialogue;
+        panel.append(message);
+
+        const menu = document.createElement("div");
+        menu.className = "shop-menu";
+        const options = document.createElement("div");
+        options.className = "shop-options";
+        menu.append(options);
+
+        const addOption = (label, action, settings = {}) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = `shop-option${settings.selected ? " is-selected" : ""}`;
+            button.disabled = !!settings.disabled;
+            button.setAttribute("aria-label", settings.ariaLabel || label);
+            const text = document.createElement("span");
+            text.className = "shop-option-label";
+            text.textContent = label;
+            button.append(text);
+            if (settings.price) {
+                const price = document.createElement("span");
+                price.className = "shop-option-price";
+                price.textContent = settings.price;
+                button.append(price);
+            }
+            button.addEventListener("click", action);
+            options.append(button);
+            return button;
+        };
+
+        if (view === "menu") {
+            addOption("BUY", () => this.showShop("stock", "Luna has six pond-tested upgrades. Choose one to purchase."));
+            addOption("SELL", () => this.showShop("sell", "You have nothing to sell just yet. Luna only buys pond gear you have actually collected."));
+            addOption("TALK", () => {
+                const line = LUNA_TALKS[this.shopTalkIndex];
+                this.shopTalkIndex = (this.shopTalkIndex + 1) % LUNA_TALKS.length;
+                this.showShop("talk", line);
+            });
+            addOption("EXIT", () => this.showMenu());
+        } else if (view === "stock") {
+            let hasSelectedOption = false;
+            for (const item of SHOP_STOCK) {
+                const level = this.upgrades[item.key];
+                const cost = item.cost + level * 8;
+                const soldOut = level >= item.max;
+                const disabled = soldOut || this.coins < cost;
+                const selected = !hasSelectedOption && !disabled;
+                hasSelectedOption ||= selected;
+                const button = addOption(`${item.title} · ${level}/${item.max}`, () => this.buyUpgrade(item.key), {
+                    selected,
+                    disabled,
+                    price: soldOut ? "SOLD OUT" : `${cost} SHELLS`,
+                    ariaLabel: `${item.title}, level ${level} of ${item.max}, ${soldOut ? "sold out" : `${cost} shells`}. ${item.desc}`
+                });
+                button.title = item.desc;
+                button.addEventListener("focus", () => { message.textContent = item.desc; });
+                button.addEventListener("blur", () => { message.textContent = dialogue; });
+            }
+            addOption("BACK", () => this.showShop("menu"), { selected: !hasSelectedOption });
+            addOption("EXIT", () => this.showMenu());
+        } else if (view === "sell") {
+            addOption("BACK", () => this.showShop("menu"), { selected: true });
+            addOption("EXIT", () => this.showMenu());
+        } else if (view === "talk") {
+            addOption("TALK AGAIN", () => {
+                const line = LUNA_TALKS[this.shopTalkIndex];
+                this.shopTalkIndex = (this.shopTalkIndex + 1) % LUNA_TALKS.length;
+                this.showShop("talk", line);
+            }, { selected: true });
+            addOption("BACK", () => this.showShop("menu"));
+            addOption("EXIT", () => this.showMenu());
         }
-        this.addButton("BACK TO MENU", () => this.showMenu(), { secondary: true });
+
+        const footer = document.createElement("div");
+        footer.className = "shop-status";
+        const balance = document.createElement("span");
+        balance.textContent = `${this.coins} SHELLS`;
+        const wave = document.createElement("span");
+        wave.textContent = `WAVE ${this.wave}`;
+        footer.append(balance, wave);
+        menu.append(footer);
+        panel.append(menu);
+        layout.append(panel);
+        this.ui["screen-extra"].append(layout);
     }
 
-    buyUpgrade(key, cost) {
-        if (this.coins < cost) return;
+    buyUpgrade(key) {
+        const item = SHOP_STOCK.find(stockItem => stockItem.key === key);
+        if (!item) throw new Error(`Unknown shop upgrade: ${key}`);
+        const level = this.upgrades[key];
+        const cost = item.cost + level * 8;
+        if (level >= item.max || this.coins < cost) {
+            this.showShop("stock", `You need ${cost} shells for ${item.title.toLowerCase()}.`);
+            return;
+        }
         this.coins -= cost; this.upgrades[key]++;
         if (key === "quack") this.attackDamage++;
         if (key === "speed") this.player.speed += 25;
@@ -209,7 +349,7 @@ export class Game {
         if (key === "feather") this.player.damageReduction = Math.min(.24, this.player.damageReduction + .08);
         if (key === "tea") this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
         if (key === "charm") this.player.shellBonus += 2;
-        this.showShop();
+        this.showShop("stock", `Luna packs up your ${item.title.toLowerCase()}. ${item.desc}`);
     }
 
     showGameOver() {

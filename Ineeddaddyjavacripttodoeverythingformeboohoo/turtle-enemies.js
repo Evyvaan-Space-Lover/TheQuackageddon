@@ -133,13 +133,14 @@ export class TurtleEnemy {
         return 40 * playerHeight * this.config.size / 80;
     }
 
-    update(delta, player, time, solidObjects, otherEnemies) {
+    update(delta, player, time, solidObjects = [], otherEnemies = []) {
         if (!this.alive) return;
         this.attackCooldown = Math.max(0, this.attackCooldown - delta);
         this.hitFlash = Math.max(0, this.hitFlash - delta);
         const dx = player.x - this.x, dy = player.y - this.y, distance = Math.hypot(dx, dy) || 1;
         this.angle = Math.atan2(dy, dx);
-        this.moving = distance > this.config.stop;
+        const contactDistance = this.getCollisionRadius(player.height) + player.height * .28;
+        this.moving = distance > Math.max(this.config.stop, contactDistance);
         if (this.moving) {
             const sway = Math.sin(time * 2.2 + this.phase) * this.config.weave;
             const vx = Math.cos(this.angle) - Math.sin(this.angle) * sway;
@@ -147,8 +148,8 @@ export class TurtleEnemy {
             const length = Math.hypot(vx, vy) || 1;
             const blockers = [
                 ...solidObjects,
-                { x: player.x, y: player.y, radius: player.height * .28 },
-                ...otherEnemies.map(enemy => ({ x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(player.height) }))
+                { type: "circle", x: player.x, y: player.y, radius: player.height * .28 },
+                ...otherEnemies.map(enemy => ({ type: "circle", x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(player.height) }))
             ];
             moveCircle(this, vx / length * this.config.speed * delta, vy / length * this.config.speed * delta, this.getCollisionRadius(player.height), blockers);
             this.step += delta * this.config.gait;
@@ -206,7 +207,8 @@ export class TurtleHorde {
     constructor() { this.enemies = []; }
     spawn(type, x, y, seed) { const enemy = new TurtleEnemy(type, x, y, seed); this.enemies.push(enemy); return enemy; }
     update(delta, player, time, solidObjects = [], playerHeight = 145) {
-        for (const enemy of this.enemies) enemy.update(delta, { ...player, height: playerHeight }, time, solidObjects, this.enemies.filter(other => other !== enemy));
+        const target = player.height === playerHeight ? player : { ...player, height: playerHeight };
+        for (const enemy of this.enemies) enemy.update(delta, target, time, solidObjects, this.enemies.filter(other => other !== enemy));
         this.enemies = this.enemies.filter(enemy => enemy.alive);
     }
     draw(ctx, time, playerHeight) { for (const enemy of [...this.enemies].sort((a, b) => a.y - b.y)) enemy.draw(ctx, time, playerHeight); }

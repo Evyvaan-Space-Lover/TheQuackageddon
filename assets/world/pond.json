@@ -30,6 +30,11 @@
       "y": 690,
       "height": 390,
       "layer": 1,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.65,
+        "scaleY": 0.35
+      },
       "rotation": -0.12,
       "motion": {
         "x": 1.5,
@@ -45,6 +50,11 @@
       "y": 1580,
       "height": 340,
       "layer": 1,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.65,
+        "scaleY": 0.35
+      },
       "rotation": 0.18,
       "motion": {
         "x": 1.2,
@@ -60,6 +70,11 @@
       "y": 1480,
       "height": 360,
       "layer": 1,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.65,
+        "scaleY": 0.35
+      },
       "rotation": -0.2,
       "motion": {
         "x": 1.5,
@@ -75,7 +90,11 @@
       "y": 900,
       "height": 610,
       "layer": 2,
-      "collisionRadius": 218,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.9,
+        "scaleY": 0.8
+      },
       "motion": {
         "x": 1,
         "y": 1.2,
@@ -107,7 +126,11 @@
       "y": 490,
       "height": 150,
       "layer": 4,
-      "collisionRadius": 54,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.8,
+        "scaleY": 0.65
+      },
       "rotation": -0.1
     },
     {
@@ -116,7 +139,11 @@
       "y": 1720,
       "height": 135,
       "layer": 4,
-      "collisionRadius": 48,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.8,
+        "scaleY": 0.65
+      },
       "rotation": 0.2
     },
     {
@@ -125,6 +152,11 @@
       "y": 520,
       "height": 175,
       "layer": 5,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.44,
+        "scaleY": 0.32
+      },
       "rotation": -0.1,
       "motion": {
         "x": 2.5,
@@ -140,6 +172,11 @@
       "y": 890,
       "height": 165,
       "layer": 5,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.44,
+        "scaleY": 0.32
+      },
       "rotation": 0.2,
       "motion": {
         "x": 2,
@@ -155,6 +192,11 @@
       "y": 1260,
       "height": 150,
       "layer": 5,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.44,
+        "scaleY": 0.32
+      },
       "rotation": -0.25,
       "motion": {
         "x": 2.2,
@@ -201,7 +243,11 @@
       "y": 1650,
       "height": 125,
       "layer": 5,
-      "collisionRadius": 34,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.7,
+        "scaleY": 0.8
+      },
       "rotation": -0.08,
       "motion": {
         "y": 1.2,
@@ -216,7 +262,11 @@
       "y": 1510,
       "height": 145,
       "layer": 5,
-      "collisionRadius": 47,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.85,
+        "scaleY": 0.35
+      },
       "rotation": 0.35
     },
     {
@@ -225,7 +275,11 @@
       "y": 1660,
       "height": 95,
       "layer": 5,
-      "collisionRadius": 34,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.8,
+        "scaleY": 0.7
+      },
       "rotation": -0.2
     },
     {
@@ -234,7 +288,11 @@
       "y": 620,
       "height": 105,
       "layer": 5,
-      "collisionRadius": 39,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.8,
+        "scaleY": 0.65
+      },
       "rotation": 0.12
     },
     {
@@ -271,6 +329,11 @@
       "y": 550,
       "height": 185,
       "layer": 1,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.65,
+        "scaleY": 0.35
+      },
       "rotation": -0.24,
       "motion": {
         "x": 1,
@@ -286,6 +349,11 @@
       "y": 1220,
       "height": 210,
       "layer": 1,
+      "collider": {
+        "type": "ellipse",
+        "scaleX": 0.65,
+        "scaleY": 0.35
+      },
       "rotation": 0.16,
       "motion": {
         "x": 1.4,

@@ -1,7 +1,6 @@
 import { Game } from "./game.js";
 import { FourierRenderer } from "./fourier-renderer.js";
 import { addDodgeAndCombat } from "./gameplay.js";
-import { makeLunaShopkeeper } from "./luna-shop.js";
 
 async function loadJSON(url, name) {
     const response = await fetch(url);
@@ -32,7 +31,6 @@ async function startGame() {
         });
         const game = new Game(document.getElementById("game"), new FourierRenderer(johnData), worldAssets, manifest.world, story);
         addDodgeAndCombat(game);
-        makeLunaShopkeeper(game);
         game.start();
     } catch (error) {
         console.error(error);

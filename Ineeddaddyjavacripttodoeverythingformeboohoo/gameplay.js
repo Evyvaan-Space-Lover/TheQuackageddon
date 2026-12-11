@@ -1,7 +1,4 @@
-import { TurtleHorde } from "./turtle-enemies.js";
 import { moveCircle } from "./collisions.js";
-
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 /** Adds a short, readable escape move and a punchier, rhythm-based quack. */
 export function addDodgeAndCombat(game) {
@@ -9,7 +6,6 @@ export function addDodgeAndCombat(game) {
     let dodgeCooldown = 0;
     let dodgeTime = 0;
     let combo = 0;
-    let wasAttacking = false;
 
     const requestDodge = event => {
         event?.preventDefault?.();
@@ -34,9 +30,9 @@ export function addDodgeAndCombat(game) {
             if (Math.hypot(movement.x, movement.y) < .05) {
                 const length = Math.hypot(game.player.faceX, game.player.faceY) || 1;
                 const blockers = [
-                    ...game.solidObjects,
+                    ...game.getSolidObjects(),
                     ...game.horde.enemies.map(enemy => ({
-                        x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(game.player.height)
+                        type: "circle", x: enemy.x, y: enemy.y, radius: enemy.getCollisionRadius(game.player.height)
                     }))
                 ];
                 moveCircle(game.player, game.player.faceX / length * 72, game.player.faceY / length * 72, game.player.height * .28, blockers);
@@ -65,8 +61,14 @@ export function addDodgeAndCombat(game) {
             const defeated = enemy.takeDamage(game.attackDamage + (charged ? 1 : 0));
             if (defeated) game.coins += enemy.config.reward + game.player.shellBonus;
             const shove = charged ? 105 : 38;
-            enemy.x += dx / distance * shove;
-            enemy.y += dy / distance * shove;
+            const blockers = [
+                ...game.getSolidObjects(),
+                { type: "circle", x: game.player.x, y: game.player.y, radius: game.player.height * .28 },
+                ...game.horde.enemies
+                    .filter(other => other !== enemy)
+                    .map(other => ({ type: "circle", x: other.x, y: other.y, radius: other.getCollisionRadius(game.player.height) }))
+            ];
+            moveCircle(enemy, dx / distance * shove, dy / distance * shove, enemy.getCollisionRadius(game.player.height), blockers);
         }
         game.horde.enemies = game.horde.enemies.filter(enemy => enemy.alive);
         game.updateHUD();
@@ -75,5 +77,4 @@ export function addDodgeAndCombat(game) {
 
     // Keep references to the original methods available for debugging and future tuning.
     game.baseAttack = originalAttack;
-    void wasAttacking;
 }
