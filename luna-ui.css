@@ -1,0 +1,168 @@
+/* Whole-interface art direction: a battered field journal kept beside the pond. */
+:root {
+  --ink: #34291e;
+  --paper: #f4e8c9;
+  --paper2: #e8d6ad;
+  --red: #9e4938;
+  --green: #526647;
+  --gold: #d7ad4d;
+  --journal-blue: #647d86;
+  font-family: "Kalam", cursive;
+}
+
+html, body, button, input, #game-shell { font-family: "Kalam", cursive; }
+#game-shell, .loading-screen, .error-screen {
+  background-color: #e6e1ca;
+  background-image: radial-gradient(#70644622 .8px, transparent .9px), repeating-linear-gradient(0deg, transparent 0 27px, #78909a14 28px 29px);
+  background-size: 15px 15px, auto;
+}
+
+/* Hand-cut scraps, wonky pencil outlines, and a little paper grain. */
+.hud-chip, .health-box, .paper-card, .loading-card, .choice-button,
+.shop-cat, .shop-item, .detail-setting, .virtual-joystick, .attack-button, .dodge-button {
+  border: 2px solid var(--ink);
+  border-radius: 20px 13px 18px 12px / 13px 19px 12px 17px;
+  box-shadow: 4px 5px 0 #34291e38;
+}
+.hud-chip, .health-box, .paper-card, .loading-card, .shop-cat, .shop-item {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(0deg, transparent 0 25px, #8b785017 26px 27px);
+}
+.hud-chip, .health-box { font-family: "Caveat", cursive; font-size: 20px; letter-spacing: .02em; }
+.hud-chip { transform: rotate(-2deg); }
+#coin-readout { transform: rotate(2deg); }
+.health-box { transform: rotate(1deg); }
+.health-track { border-radius: 8px; overflow: hidden; }
+
+.screen { background: #37302055; backdrop-filter: blur(2px) sepia(.35); }
+.paper-card {
+  position: relative;
+  width: min(700px, 100%);
+  padding: clamp(24px, 5vw, 44px);
+  border: 3px solid var(--ink);
+  border-radius: 18px 12px 23px 15px / 13px 22px 14px 19px;
+  transform: rotate(-1deg);
+  box-shadow: 10px 12px 0 #34291e44;
+  background-color: #f5ebd2;
+  background-image: repeating-linear-gradient(0deg, transparent 0 31px, #8198a21d 32px 33px);
+}
+.paper-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1.5px dashed #8a735688;
+  border-radius: 13px 19px 11px 16px;
+  transform: rotate(.5deg);
+  pointer-events: none;
+}
+.paper-card::after {
+  content: "✿";
+  position: absolute;
+  top: -21px;
+  right: 25px;
+  color: var(--red);
+  font: 38px "Caveat", cursive;
+  transform: rotate(14deg);
+}
+.paper-card > * { position: relative; z-index: 1; }
+.paper-card h1, .loading-card h1, .duck-mark {
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-shadow: 1px 1px #bda97c66;
+}
+.paper-card h1 { font-size: clamp(48px, 9vw, 78px); line-height: .82; transform: rotate(-1deg); }
+.kicker { color: var(--red); font: 600 23px "Caveat", cursive; letter-spacing: .02em; transform: rotate(-1.5deg); }
+.screen-copy { max-width: 60ch; font: 19px/1.5 "Kalam", cursive; }
+.screen-copy p { margin-bottom: 12px; }
+.screen.crawl .paper-card { background-color: #f2e4c4; }
+.screen.crawl .screen-copy { font: 19px/1.7 "Kalam", cursive; }
+.screen-foot { color: #675a42; font: 16px "Caveat", cursive; letter-spacing: .015em; }
+
+.screen-actions { gap: 13px; }
+.choice-button, .loading-card button {
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 15px 20px 13px 18px / 19px 13px 17px 12px;
+  box-shadow: 4px 5px 0 var(--ink);
+  font: 700 25px "Caveat", cursive;
+  letter-spacing: .01em;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.choice-button:nth-child(odd) { transform: rotate(-1.5deg); }
+.choice-button:nth-child(even) { transform: rotate(1.2deg); }
+.choice-button:hover:not(:disabled) { transform: translate(-2px, -3px) rotate(0); box-shadow: 6px 8px 0 var(--ink); }
+.choice-button:active:not(:disabled) { transform: translate(2px, 2px) rotate(0); box-shadow: 1px 2px 0 var(--ink); }
+.choice-button:focus-visible, button:focus-visible, input:focus-visible { outline: 3px dashed var(--red); outline-offset: 4px; }
+
+.loading-card {
+  border: 3px solid var(--ink);
+  border-radius: 17px 23px 14px 18px;
+  box-shadow: 9px 10px 0 #34291e3b;
+  background-color: var(--paper);
+  transform: rotate(-1.4deg);
+}
+.loading-card h1 { font-size: 53px; }
+.loading-card p { font: 20px "Kalam", cursive; }
+.duck-mark { color: var(--red); font-size: 49px; }
+.shop-item { border-style: dashed; transform: rotate(-.25deg); }
+.detail-setting { border-bottom: 2px dotted #8a7356; }
+
+/* Luna's portrait is deliberately treated like a taped-in snapshot. */
+.luna-shop-card {
+  display: grid !important;
+  grid-template-columns: minmax(110px, 38%) 1fr;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  padding: 17px !important;
+  overflow: visible;
+  background: #eee0be !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 12px 19px 14px 21px !important;
+  transform: rotate(-1deg);
+}
+.luna-shop-card::before {
+  content: "LUNA'S LITTLE SHOP";
+  position: absolute;
+  top: -15px;
+  left: 18px;
+  padding: 1px 10px;
+  color: var(--red);
+  background: #f5ebd2;
+  font: 700 20px "Caveat", cursive;
+  transform: rotate(-3deg);
+}
+.luna-portrait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 3px solid var(--ink);
+  border-radius: 48% 44% 51% 42% / 43% 51% 42% 52%;
+  box-shadow: 4px 5px 0 #34291e44;
+  transform: rotate(2deg);
+  background: #d7c8a4;
+}
+.luna-shop-note { text-align: left; }
+.luna-shop-note strong { display: block; color: var(--red); font: 700 43px/.9 "Caveat", cursive; transform: rotate(-2deg); }
+.luna-shop-note p { margin: 8px 0 5px; font: 17px/1.35 "Kalam", cursive; }
+.luna-shop-note span { display: block; color: #66583e; font: 19px "Caveat", cursive; transform: rotate(1deg); }
+.shop-balance { font: 700 22px "Caveat", cursive; transform: rotate(-.7deg); }
+
+.touch-controls button { pointer-events: auto; }
+.dodge-button { font-family: "Caveat", cursive; }
+@media (max-width: 650px) {
+  .paper-card { transform: rotate(-.3deg); padding: 24px 20px; }
+  .paper-card h1 { font-size: clamp(43px, 11vw, 64px); }
+  .screen-copy, .screen.crawl .screen-copy { font-size: 17px; }
+  .luna-shop-card { grid-template-columns: minmax(88px, 34%) 1fr; gap: 13px; padding: 14px !important; }
+  .luna-shop-note strong { font-size: 36px; }
+  .luna-shop-note p { font-size: 15px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .paper-card { transform: none; padding: 16px 22px; }
+  .paper-card h1 { font-size: 48px; }
+  .screen-copy, .screen.crawl .screen-copy { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
