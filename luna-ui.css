@@ -1,4 +1,4 @@
-/* A pond-side field journal: pencil, old paper, taped notes, and Luna's voice. */
+
 :root {
   --ink: #342d24;
   --ink-soft: #655b4b;
@@ -19,7 +19,6 @@ html, body, button, input, #game-shell { font-family: "Kalam", "Comic Sans MS", 
   background-size: 7px 8px;
 }
 
-/* Less UI chrome, more pencil outlines and imperfect notebook paper. */
 .hud-chip, .health-box, .paper-card, .loading-card, .choice-button,
 .shop-cat, .shop-item, .detail-setting, .virtual-joystick, .attack-button, .dodge-button {
   border-color: var(--ink);

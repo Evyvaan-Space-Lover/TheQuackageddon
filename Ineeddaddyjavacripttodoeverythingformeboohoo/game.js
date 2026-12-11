@@ -10,12 +10,14 @@ const SHOP_STOCK = [
     { key: "heart", title: "EXTRA HEART", desc: "Raise your maximum health and mend a little.", cost: 15, max: 3 },
     { key: "feather", title: "DOWNY COAT", desc: "Take 8% less damage per coat.", cost: 16, max: 3 },
     { key: "tea", title: "POND-MINT TEA", desc: "A warm cup restores 35 health.", cost: 9, max: 5 },
-    { key: "charm", title: "SHELL LUCK CHARM", desc: "Find 2 extra shells for every turtle defeated.", cost: 20, max: 3 }
+    { key: "charm", title: "SHELL LUCK CHARM", desc: "Find 2 extra shells for every turtle defeated.", cost: 20, max: 3 },
+    { key:"nothing", title: "nothing", desc: "absolutely nothing", cost: 20, max: 3}
 ];
 const LUNA_TALKS = [
-    "I keep the tea on the left. The duckweed tea is on the right. Please do not mix them up.",
-    "The pond has a strict no-shell-credit policy. I made that policy.",
-    "If you hear a very loud quack, that is probably you. I sell earplugs, but not today."
+    "Meow",
+    "do you hate it when people pretend to be tuff? likw just be yourself",
+    "i learnt a word from th ducks the other day. 'Quack'",
+    "waddle waddle motherducker"
 ];
 
 export class Game {
@@ -234,7 +236,7 @@ export class Game {
         slider.addEventListener("change", () => { this.detail = Number(slider.value); this.johnRenderer.setDetail(this.detail); for (const item of this.worldAssets) item.renderer.setDetail(this.detail); });
     }
 
-    showShop(view = "menu", dialogue = "Luna wipes a spot on the counter. What can she get you?") {
+    showShop(view = "menu", dialogue = "Meow. \nTranslation: Wassup twin") {
         this.phase = "shop";
         this.showScreen("", "", [], "shop-screen");
 
@@ -279,7 +281,7 @@ export class Game {
 
         if (view === "menu") {
             addOption("BUY", () => this.showShop("stock", "Luna has six pond-tested upgrades. Choose one to purchase."));
-            addOption("SELL", () => this.showShop("sell", "You have nothing to sell just yet. Luna only buys pond gear you have actually collected."));
+            addOption("SELL", () => this.showShop("sell", "You have nothing to sell just yet."));
             addOption("TALK", () => {
                 const line = LUNA_TALKS[this.shopTalkIndex];
                 this.shopTalkIndex = (this.shopTalkIndex + 1) % LUNA_TALKS.length;
@@ -354,7 +356,7 @@ export class Game {
 
     showGameOver() {
         this.phase = "over"; this.ui.hud.hidden = true;
-        this.showScreen("THE SHELL REGIME GOT THE BETTER OF YOU", "POND'S CLOSED.", [`You made it to wave ${this.wave} and collected ${this.coins} pond shells. Luna says you still owe for that last upgrade.`]);
+        this.showScreen("THE SHELL REGIME GOT THE BETTER OF YOU", "POND'S CLOSED.", [`You made it to wave ${this.wave} and collected ${this.coins} pond shells.`]);
         this.addButton("START A NEW RUN", () => this.resetRun());
     }
 

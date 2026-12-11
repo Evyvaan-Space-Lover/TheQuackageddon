@@ -36,7 +36,7 @@ async function startGame() {
         console.error(error);
         document.getElementById("loading-screen").hidden = true;
         document.getElementById("error-screen").hidden = false;
-        document.getElementById("error-message").textContent = error.message || "Something stopped the pond from loading.";
+        document.getElementById("error-message").textContent = error.message || "AHHHHHH";
     }
 }
 
