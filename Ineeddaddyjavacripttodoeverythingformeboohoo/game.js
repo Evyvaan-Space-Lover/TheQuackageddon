@@ -2,6 +2,7 @@ import { Input } from "./input.js";
 import { TurtleHorde, TURTLE_TYPES } from "./turtle-enemies.js";
 import { canOccupyCircle, moveCircle } from "./collisions.js";
 import { createLunaShopkeeper } from "./luna-shop.js";
+import { GameAudio } from "./audio.js";
 
 const DEFAULT_WORLD = { width: 3000, height: 2100 };
 const SHOP_STOCK = [
@@ -28,7 +29,7 @@ export class Game {
         this.player = { x: this.world.width / 2, y: this.world.height / 2, speed: 230, height: 145, faceX: 1, faceY: 0, moving: false, hp: 100, maxHp: 100, invulnerable: 0, damageReduction: 0, shellBonus: 0 };
         this.horde = new TurtleHorde(); this.story = story; this.wave = 0; this.coins = 0;
         this.phase = "chronicle"; this.upgrades = { quack: 0, speed: 0, heart: 0, feather: 0, tea: 0, charm: 0 };
-        this.attackDamage = 1; this.detail = 96; this.spawnQueue = []; this.spawnTimer = 0;
+        this.attackDamage = 1; this.detail = 96; this.audio = new GameAudio(); this.spawnQueue = []; this.spawnTimer = 0;
         this.attackTimer = 0; this.attackFlash = 0; this.lastTime = 0; this.elapsed = 0;
         this.running = false; this.width = 1; this.height = 1; this.dpr = 1;
         this.solidAssets = worldAssets.filter(item => item.collider).map(item => {
@@ -113,7 +114,7 @@ export class Game {
         this.horde.update(delta, this.player, this.elapsed, solidObjects, this.player.height);
         for (const enemy of this.horde.enemies) {
             const distance = Math.hypot(enemy.x - this.player.x, enemy.y - this.player.y);
-            if (distance < enemy.config.stop + 20 && enemy.attackCooldown <= 0) { enemy.attackCooldown = 1.05; this.hurtPlayer(enemy.config.damage); }
+            const reach = Math.max(enemy.config.stop + 42, enemy.getCollisionRadius(this.player.height) + this.player.height * .28 + 42);\n            if (distance <= reach && enemy.attackCooldown <= 0) { enemy.attackCooldown = .95; this.hurtPlayer(enemy.config.damage); }
         }
         this.updateCamera(false, delta); this.updateHUD();
         if (!this.spawnQueue.length && !this.horde.livingCount) this.finishWave();
@@ -133,7 +134,7 @@ export class Game {
     hurtPlayer(amount) {
         if (this.player.invulnerable > 0 || this.phase !== "wave") return;
         const damage = Math.max(1, Math.ceil(amount * (1 - this.player.damageReduction)));
-        this.player.hp = Math.max(0, this.player.hp - damage); this.player.invulnerable = .65;
+        this.player.hp = Math.max(0, this.player.hp - damage); this.player.invulnerable = .65; this.audio?.play("hurt");
         if (!this.player.hp) this.showGameOver();
     }
 
@@ -151,7 +152,7 @@ export class Game {
     }
 
     startWave() {
-        this.input.reset(); this.wave++; this.phase = "wave"; this.horde = new TurtleHorde();
+        this.input.reset(); this.audio.startMusic(); this.audio.play("wave"); this.wave++; this.phase = "wave"; this.horde = new TurtleHorde();
         this.spawnQueue = this.makeWave(); this.spawnTimer = .25; this.attackTimer = 0;
         this.ui.screen.hidden = true; this.ui.hud.hidden = false; this.updateHUD();
     }
