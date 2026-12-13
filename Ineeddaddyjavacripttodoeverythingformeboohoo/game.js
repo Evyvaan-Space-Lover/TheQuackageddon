@@ -18,7 +18,16 @@ const LUNA_TALKS = [
     "Meow",
     "do you hate it when people pretend to be tuff? likw just be yourself",
     "i learnt a word from th ducks the other day. 'Quack'",
-    "waddle waddle motherducker"
+    "waddle waddle motherducker",
+    "meow but in a french accent",
+    "meow but in a morrocan accent",
+    "meow but in an New Zealand accent",
+    "meow but in a meow accent",
+    "meow but in a branrotted way",
+    "There is a certain limit to the appropriate length of any time in this world. Just as the fruits and vegetables are limited by the seasons of the year, everything should have its beginning, its life, and its ending, after which it should pass away. Wise people willingly submit to this order.",
+    "Why is suicide so frowned upon? Now I don't even have the autonomy on when my life ends? ",
+    "I don't see the point in doing anything ever anymore. My actionswont really matter in the grand scheme of the universe. Everyting is just abunch of vibrating strings that behavein a frealy way, and also I won't even do anything significant in a human sense. I am just useless.",
+    "shimmy shimmy yay, shimmy ya shimm ya. drake swalala"
 ];
 
 export class Game {
@@ -364,9 +373,8 @@ export class Game {
 
     showGameOver() {
         this.phase = "over"; this.ui.hud.hidden = true;
-        this.showScreen("THE SHELL REGIME GOT THE BETTER OF YOU", "POND'S CLOSED.", [`You made it to wave ${this.wave} and collected ${this.coins} pond shells.`]);
-        this.addButton("START A NEW RUN", () => this.resetRun());
-    }
+        this.showScreen("The shell regime slimed you out gng", "POND'S CLOSED.", [`You made it to wave ${this.wave} and collected ${this.coins} pond shells.`]);
+        this.addButton("START A NEW RUN?", () => this.resetRun());}
 
     resetRun() {
         this.wave = 0; this.coins = 0; this.upgrades = { quack: 0, speed: 0, heart: 0, feather: 0, tea: 0, charm: 0 };

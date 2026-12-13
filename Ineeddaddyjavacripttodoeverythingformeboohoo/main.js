@@ -17,7 +17,6 @@ async function startGame() {
             loadJSON(new URL("../data/story.json", import.meta.url), "chronicle")
         ]);
         const names = [...new Set(manifest.assets || [])];
-        if (!names.length || !manifest.placements?.length) throw new Error("The pond layout has no assets or placements.");
         const loaded = [];
         for (let i = 0; i < names.length; i += 3) {
             const batch = await Promise.all(names.slice(i, i + 3).map(async name => [name, new FourierRenderer(await loadJSON(new URL(`world/${encodeURIComponent(name)}`, assetRoot), name))]));
@@ -32,7 +31,10 @@ async function startGame() {
         const game = new Game(document.getElementById("game"), new FourierRenderer(johnData), worldAssets, manifest.world, story);
         addDodgeAndCombat(game);
         game.start();
-    } catch (error) {
+    } catch (error) 
+    
+    
+    {
         console.error(error);
         document.getElementById("loading-screen").hidden = true;
         document.getElementById("error-screen").hidden = false;

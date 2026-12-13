@@ -1,6 +1,6 @@
 import { moveCircle } from "./collisions.js";
 
-/** Adds a short, readable escape move and a punchier, rhythm-based quack. */
+
 export function addDodgeAndCombat(game) {
     let dodgeRequested = false;
     let dodgeCooldown = 0;
