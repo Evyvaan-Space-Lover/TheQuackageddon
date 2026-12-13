@@ -60,7 +60,12 @@ export function addDodgeAndCombat(game) {
             const facing = (dx * game.player.faceX + dy * game.player.faceY) / distance;
             if (distance > range || (!charged && facing < -.28)) continue;
             const defeated = enemy.takeDamage(game.attackDamage + (charged ? 1 : 0));
-            if (defeated) game.coins += enemy.config.reward + game.player.shellBonus;
+            if (defeated) 
+            {
+              
+              game.coins += enemy.config.reward + game.player.shellBonus;
+              game.audio.play("turtleDIE");
+            }
             const shove = charged ? 105 : 38;
             const blockers = [
                 ...game.getSolidObjects(),

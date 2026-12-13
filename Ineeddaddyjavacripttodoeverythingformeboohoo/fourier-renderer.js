@@ -1,5 +1,6 @@
 export class FourierRenderer {
-    constructor(asset, detail = 96) {
+    constructor(asset, detail = 256) 
+  {
         if (asset.format !== "your-sine-to-start") throw new Error("Unsupported Fourier asset format."); /* an editor i made */
         this.asset = asset;
         this.sampleCount = asset.asset?.sampleCount || 256;

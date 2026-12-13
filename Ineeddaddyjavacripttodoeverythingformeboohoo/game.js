@@ -132,10 +132,10 @@ export class Game {
         this.horde.enemies = this.horde.enemies.filter(enemy => enemy.alive); this.updateHUD();
     }
 
-    hurtPlayer(amount) {
+    hurtPlayer(amount) { //boo the hoo
         if (this.player.invulnerable > 0 || this.phase !== "wave") return;
         const damage = Math.max(1, Math.ceil(amount * (1 - this.player.damageReduction)));
-        this.player.hp = Math.max(0, this.player.hp - damage); this.player.invulnerable = .65; this.audio?.play("hurt");
+        this.player.hp = Math.max(0, this.player.hp - damage); this.player.invulnerable = .65; this.audio?.play("hurt"); 
         if (!this.player.hp) this.showGameOver();
     }
 
@@ -276,9 +276,11 @@ export class Game {
                 price.textContent = settings.price;
                 button.append(price);
             }
-            button.addEventListener("click", action);
-            options.append(button);
-            return button;
+            button.addEventListener("click", () => {
+              this.audio.play("meow");
+              action();
+            });
+            
         };
 
         if (view === "menu") {
