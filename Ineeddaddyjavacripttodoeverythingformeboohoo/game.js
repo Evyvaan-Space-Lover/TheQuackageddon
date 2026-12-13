@@ -276,11 +276,15 @@ export class Game {
                 price.textContent = settings.price;
                 button.append(price);
             }
-            button.addEventListener("click", () => {
-              this.audio.play("meow");
-              action();
-            });
-            
+            button.addEventListener("click", () => 
+              {
+                
+                this.audio.play("meow");
+                action();});
+          
+  
+            options.append(button);
+            return button;
         };
 
         if (view === "menu") {

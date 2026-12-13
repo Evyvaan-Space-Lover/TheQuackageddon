@@ -81,6 +81,7 @@ export function addDodgeAndCombat(game) {
         if (!game.horde.livingCount && !game.spawnQueue.length && game.phase === "wave") game.finishWave();
     };
 
-    // Keep references to the original methods available for debugging and future tuning.
+
+  
     game.baseAttack = originalAttack;
 }
